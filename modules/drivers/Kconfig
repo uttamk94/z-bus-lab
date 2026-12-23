@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_TEMP
+	bool "Temp sensor driver"
+	default n
+	help
+	  Stub driver; real I2C device lands in Phase 1.

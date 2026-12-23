@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_WIFI
+	bool "Wi-Fi link and REST client"
+	default n
+	help
+	  Stub link; real station/REST lands in Phase 5.

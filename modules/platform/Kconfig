@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_PLATFORM
+	bool "Platform wrappers (Thread/Mutex/MsgQ/Timer)"
+	default y
+	help
+	  Zephyr primitive wrappers used by all modules.

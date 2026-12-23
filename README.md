@@ -51,6 +51,38 @@ factory partition — MCUboot A/B rollback is sufficient; its space is in `log`.
 | `log` | `0xCF0000` | 3 MiB | Persistent log ring / blackbox |
 | spare | `0xFF0000` | 64 KiB | Unallocated, flash end |
 
+project structure and orchestration
+
+```text
+z-bus-lab/
+├── CMakeLists.txt / Kconfig / prj.conf
+├── boards/                 # USB console + flash partition overlay
+├── src/                    # main.cpp (entry), App.h/App.cpp (orchestrator)
+└── modules/
+    ├── platform/           # Thread, Mutex, MsgQ, Timer wrappers over Zephyr
+    ├── interfaces/         # ISensor, ISvc, IStore, IFs, ILink, Sample (contracts)
+    ├── drivers/            # Temp stub (Phase 1: real I2C sensor)
+    ├── services/filter/    # FilterSvc stub (Phase 2)
+    ├── storage/            # NvDb + Fs stubs (Phase 3: NVS database + littlefs)
+    ├── ble/                # BleLink stub (Phase 4)
+    ├── wifi/               # WifiLink + Rest stubs (Phase 5)
+    ├── log/                # Dump stub (Phase 6 coredump export)
+    └── shell/              # `app ping|ver` commands over USB serial
+```
+
+Rules: headers are `.h` with one-line Doxygen `@brief` only (no doc
+comments in `.cpp`); identifiers <32 chars, preferably <16. Each module has
+its own `CMakeLists.txt` + `Kconfig` symbol (`CONFIG_APP_*`), sources added
+to the `app` target only when enabled; modules depend only on
+`interfaces` + `platform` public headers, never on each other's `.cpp`.
+
+Orchestration: `App` (composition root in `src/App.cpp`) owns all modules,
+wires them by interface reference, and starts them in dependency order
+(storage → sensors → services → links). Data flows over typed `MsgQ`
+queues between per-module threads — no direct service-to-service calls.
+Phase 0 is implemented and verified on hardware: boot logs, platform
+self-test (Thread+Mutex+MsgQ), and shell prompt all work.
+
 C++17 support analysis
 
 Tested on ESP32-S3 with this project's configuration (C++17, exceptions and

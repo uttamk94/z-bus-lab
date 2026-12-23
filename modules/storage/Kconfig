@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_STORAGE
+	bool "Storage module (NV database + littlefs)"
+	default n
+	help
+	  Stub store; real NVS/littlefs lands in Phase 3.

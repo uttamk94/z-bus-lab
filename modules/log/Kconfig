@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_DUMP
+	bool "Coredump export helper"
+	default n
+	help
+	  Stub helper; real coredump export lands in Phase 6.

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_FILTER
+	bool "Filter service"
+	default n
+	help
+	  Stub service; real algorithm lands in Phase 2.

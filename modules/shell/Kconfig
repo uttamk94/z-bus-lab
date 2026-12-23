@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_SHELL
+	bool "App shell commands"
+	default y if SHELL
+	help
+	  Registers the `app` shell command group.
