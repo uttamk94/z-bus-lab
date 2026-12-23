@@ -14,3 +14,73 @@
 &usb_serial {
 	status = "okay";
 };
+
+/*
+ * Flash partition layout, 16 MiB (physical flash size; stock board
+ * configures 8 MiB and a 4 MiB partition table). No factory partition:
+ * MCUboot A/B rollback is sufficient, its space is merged into log.
+ * Stock partition nodes are deleted and replaced below.
+ */
+
+/delete-node/ &boot_partition;
+/delete-node/ &sys_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &slot0_appcpu_partition;
+/delete-node/ &slot1_appcpu_partition;
+/delete-node/ &slot0_lpcore_partition;
+/delete-node/ &slot1_lpcore_partition;
+/delete-node/ &storage_partition;
+/delete-node/ &scratch_partition;
+/delete-node/ &coredump_partition;
+
+&flash0 {
+	reg = <0x0 DT_SIZE_M(16)>;
+
+	partitions {
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x000000 DT_SIZE_K(128)>;
+		};
+
+		slot0_partition: partition@20000 {
+			label = "image-0";
+			reg = <0x020000 DT_SIZE_K(3072)>;
+		};
+
+		slot1_partition: partition@320000 {
+			label = "image-1";
+			reg = <0x320000 DT_SIZE_K(3072)>;
+		};
+
+		scratch_partition: partition@620000 {
+			label = "image-scratch";
+			reg = <0x620000 DT_SIZE_K(64)>;
+		};
+
+		storage_partition: partition@630000 {
+			label = "storage";
+			reg = <0x630000 DT_SIZE_K(256)>;
+		};
+
+		littlefs_partition: partition@670000 {
+			label = "littlefs";
+			reg = <0x670000 DT_SIZE_K(512)>;
+		};
+
+		nv_partition: partition@6f0000 {
+			label = "nv";
+			reg = <0x6F0000 DT_SIZE_K(5632)>;
+		};
+
+		coredump_partition: partition@c70000 {
+			label = "coredump";
+			reg = <0xC70000 DT_SIZE_K(512)>;
+		};
+
+		log_partition: partition@cf0000 {
+			label = "log";
+			reg = <0xCF0000 DT_SIZE_K(3072)>;
+		};
+	};
+};
