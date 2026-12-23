@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_BLE
+	bool "BLE link"
+	default n
+	help
+	  Stub link; real GATT service lands in Phase 4.

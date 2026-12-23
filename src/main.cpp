@@ -1,16 +1,14 @@
-/*
- * Copyright (c) 2023, Meta
- *
- * SPDX-License-Identifier: Apache-2.0
- */
+// SPDX-License-Identifier: Apache-2.0
 
-#include <iostream>
+#include "App.h"
 
 int main(void)
 {
-	std::cout << "Hello, C++ world! " << std::endl;
+	zb::App app{};
 
-	while (true) {
+	int rc = app.init();
+	if (rc != 0) {
+		return rc;
 	}
-	return 0;
+	return app.start();
 }

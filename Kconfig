@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+
+source "$(APPLICATION_SOURCE_DIR)/modules/platform/Kconfig"
+source "$(APPLICATION_SOURCE_DIR)/modules/drivers/Kconfig"
+source "$(APPLICATION_SOURCE_DIR)/modules/services/Kconfig"
+source "$(APPLICATION_SOURCE_DIR)/modules/storage/Kconfig"
+source "$(APPLICATION_SOURCE_DIR)/modules/ble/Kconfig"
+source "$(APPLICATION_SOURCE_DIR)/modules/wifi/Kconfig"
+source "$(APPLICATION_SOURCE_DIR)/modules/log/Kconfig"
+source "$(APPLICATION_SOURCE_DIR)/modules/shell/Kconfig"
+
+source "Kconfig.zephyr"

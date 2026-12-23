@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_LOG
+	bool "Universal Log API"
+	default y
+	help
+	  Static Log::v/d/i/w/e/c/f logging API over Zephyr logging.
+
+config APP_DUMP
+	bool "Coredump export helper"
+	default n
+	help
+	  Stub helper; real coredump export lands in Phase 6.
