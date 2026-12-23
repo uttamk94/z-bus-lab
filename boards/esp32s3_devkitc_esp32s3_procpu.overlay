@@ -1,0 +1,16 @@
+/*
+ * Use the ESP32-S3 native USB Serial/JTAG interface (/dev/ttyACM0)
+ * as the Zephyr console instead of UART0 (GPIO43/44), which is not
+ * connected to the host on this board setup.
+ */
+
+/ {
+	chosen {
+		zephyr,console = &usb_serial;
+		zephyr,shell-uart = &usb_serial;
+	};
+};
+
+&usb_serial {
+	status = "okay";
+};
