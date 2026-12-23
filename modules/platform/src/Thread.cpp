@@ -20,7 +20,7 @@ void Thread::entry(void *p1, void *, void *)
 	self->fn_(self->arg_);
 }
 
-int Thread::start(Fn fn, void *arg, uint32_t stackSize, int prio)
+int Thread::start(Fn fn, void *arg, uint32_t stackSize, int prio, const char *name)
 {
 	stack_ = new (std::nothrow) k_thread_stack_t[K_THREAD_STACK_LEN(stackSize)];
 	if (stack_ == nullptr) {
@@ -36,7 +36,7 @@ int Thread::start(Fn fn, void *arg, uint32_t stackSize, int prio)
 		return -EIO;
 	}
 #ifdef CONFIG_THREAD_NAME
-	k_thread_name_set(&thr_, "zb");
+	k_thread_name_set(&thr_, name);
 #endif
 	return 0;
 }

@@ -6,14 +6,12 @@
 #include <iostream>
 
 #include <zephyr/kernel.h>
-#include <zephyr/logging/log.h>
 
 #include <interfaces/Sample.h>
+#include <log/Log.h>
 #include <platform/MsgQ.h>
 #include <platform/Mutex.h>
 #include <platform/Thread.h>
-
-LOG_MODULE_REGISTER(app, LOG_LEVEL_INF);
 
 namespace zb {
 namespace {
@@ -30,6 +28,7 @@ void work(void *arg)
 	Sample s{};
 
 	if (c->q->get(s)) {
+		Log::i("app", "worker run");
 		Lock lk(*c->m);
 		*c->count += static_cast<int>(s.v[0]);
 	}
@@ -39,7 +38,7 @@ void work(void *arg)
 
 int App::init()
 {
-	LOG_INF("init");
+	Log::i("app", "init");
 	return 0;
 }
 
@@ -51,20 +50,21 @@ int App::start()
 	Ctx ctx{&q, &m, &count};
 	Thread t;
 
-	if (t.start(work, &ctx, 2048, 5) != 0) {
-		LOG_ERR("thread start fail");
+	if (t.start(work, &ctx, 2048, 5, "test") != 0) {
+		Log::e("app", "thread start fail");
 		return -EIO;
 	}
 
 	Sample s{};
 	s.v[0] = 1.f;
 	if (!q.put(s)) {
-		LOG_ERR("msgq put fail");
+		Log::e("app", "msgq put fail");
 		return -EIO;
 	}
 
 	t.join();
-	LOG_INF("platform ok count=%d", count);
+	Log::d("app", "dbg test");
+	Log::i("app", "platform ok count=%d", count);
 	std::cout << "Hello, C++ world!" << std::endl;
 	return count == 1 ? 0 : -EIO;
 }

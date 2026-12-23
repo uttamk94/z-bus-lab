@@ -23,7 +23,7 @@ public:
 	Thread &operator=(const Thread &) = delete;
 
 	/** @brief Allocate stack and start thread. */
-	int start(Fn fn, void *arg, uint32_t stackSize, int prio);
+	int start(Fn fn, void *arg, uint32_t stackSize, int prio, const char *name = "zb");
 
 	/** @brief Join thread. */
 	int join();

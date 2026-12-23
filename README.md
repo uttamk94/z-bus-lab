@@ -83,6 +83,34 @@ queues between per-module threads — no direct service-to-service calls.
 Phase 0 is implemented and verified on hardware: boot logs, platform
 self-test (Thread+Mutex+MsgQ), and shell prompt all work.
 
+universal logging API
+
+One static class in `modules/log/` (`log/Log.h`) used everywhere instead of
+raw `LOG_*` macros. All calls are printf-style, tagged, and filtered at
+runtime by a minimum level (default: info):
+
+```cpp
+Log::v("temp", "raw %d", raw);   // verbose
+Log::d("temp", "value %.2f", v); // debug
+Log::i("app", "init");           // info
+Log::w("wifi", "retry %d", n);   // warn
+Log::e("ble", "send fail %d", rc); // error
+Log::c("store", "nv full");      // critical
+Log::f("app", "fatal %d", rc);   // fatal (flushes log)
+Log::set(Lv::D);                 // runtime filter, also: shell `app log v`
+```
+
+Zephyr has four severities, so mapping is: `v`/`d` → `LOG_DBG`,
+`i` → `LOG_INF`, `w` → `LOG_WRN`, `e`/`c`/`f` → `LOG_ERR` (the runtime
+filter still distinguishes them). Internally one core `send()` formats
+with `vsnprintk` into a 192-byte stack buffer and emits via the matching
+`LOG_*` macro; the Zephyr module name is `zlog` (`log` collides with
+Zephyr's own). Trade-off: formatting cost + buffer truncation vs.
+zero-copy packaged logging. Each line also carries timestamp and creating
+thread name/id (`CONFIG_LOG_THREAD_ID_PREFIX=y`; give every worker thread a
+distinct name via `Thread::start(..., name)`), e.g.
+`<inf> [  0 main] zlog: [app] init` vs `<inf> [  5 test] zlog: [app] worker run`.
+
 C++17 support analysis
 
 Tested on ESP32-S3 with this project's configuration (C++17, exceptions and
