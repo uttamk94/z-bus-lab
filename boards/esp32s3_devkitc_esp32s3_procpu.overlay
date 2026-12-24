@@ -15,6 +15,29 @@
 	status = "okay";
 };
 
+/* Sensors on I2C0 (board default GPIO1=SDA, GPIO2=SCL). BMI280 module
+ * has no SDO pin (SDO grounded) = 0x68; when BMI160 is also fitted it
+ * must use 0x69 (its SDO high) to avoid collision. */
+
+&i2c0 {
+	status = "okay";
+
+	bmi160: bmi160@68 {
+		compatible = "bosch,bmi160";
+		reg = <0x68>;
+	};
+
+	bmi280: bmi280@68 {
+		compatible = "zb,bmi280";
+		reg = <0x68>;
+	};
+
+	max30105: max30105@57 {
+		compatible = "zb,max30105";
+		reg = <0x57>;
+	};
+};
+
 /*
  * Flash partition layout, 16 MiB (physical flash size; stock board
  * configures 8 MiB and a 4 MiB partition table). No factory partition:

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: MAX30105 pulse oximeter (raw I2C driver)
+
+compatible: "zb,max30105"
+
+include: [sensor-device.yaml, i2c-device.yaml]

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: BMI280 IMU (raw I2C driver)
+
+compatible: "zb,bmi280"
+
+include: [sensor-device.yaml, i2c-device.yaml]

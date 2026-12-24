@@ -40,6 +40,9 @@ public:
 		m_.unlock();
 	}
 
+	Lock(const Lock &) = delete;
+	Lock &operator=(const Lock &) = delete;
+
 private:
 	Mutex &m_;
 };
