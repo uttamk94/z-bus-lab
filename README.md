@@ -61,13 +61,13 @@ z-bus-lab/
 └── modules/
     ├── platform/           # Thread, Mutex, MsgQ, Timer wrappers over Zephyr
     ├── interfaces/         # ISensor, ISvc, IStore, IFs, ILink, Sample (contracts)
-    ├── drivers/            # Temp stub (Phase 1: real I2C sensor)
+    ├── drivers/            # Bmi160 (Zephyr driver wrap), Bmi280 + Max30105 (raw I2C), shell `read` each
     ├── services/filter/    # FilterSvc stub (Phase 2)
     ├── storage/            # NvDb + Fs stubs (Phase 3: NVS database + littlefs)
     ├── ble/                # BleLink stub (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
     ├── log/                # Dump stub (Phase 6 coredump export)
-    └── shell/              # `app ping|ver` commands over USB serial
+    └── shell/              # `app ping|ver|log` commands over USB serial
 ```
 
 Rules: headers are `.h` with one-line Doxygen `@brief` only (no doc

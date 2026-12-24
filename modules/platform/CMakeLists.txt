@@ -7,5 +7,6 @@ if(CONFIG_APP_PLATFORM)
 		src/Thread.cpp
 		src/Mutex.cpp
 		src/Timer.cpp
+		src/I2c.cpp
 	)
 endif()

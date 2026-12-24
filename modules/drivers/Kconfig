@@ -1,7 +1,22 @@
 # SPDX-License-Identifier: Apache-2.0
 
-config APP_TEMP
-	bool "Temp sensor driver"
+config APP_BMI160
+	bool "BMI160 IMU driver"
 	default n
+	select BMI160
 	help
-	  Stub driver; real I2C device lands in Phase 1.
+	  Wraps the Zephyr BMI160 sensor driver behind ISensor.
+
+config APP_BMI280
+	bool "BMI280 IMU driver (raw I2C)"
+	default n
+	depends on I2C
+	help
+	  Raw I2C BMI280 accel/gyro/temp driver (no upstream driver).
+
+config APP_MAX30105
+	bool "MAX30105 pulse sensor driver (raw I2C)"
+	default n
+	depends on I2C
+	help
+	  Raw I2C MAX30105 FIFO driver; HR/SpO2 in Phase 2 service.
