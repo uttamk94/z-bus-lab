@@ -1,0 +1,72 @@
+# 05 — Sensor drivers (Phase 1)
+
+Folder: `modules/drivers/` (`Bmi160`, `Bmi280`, `Max30105`), plus
+devicetree nodes in the board overlay and custom bindings in
+`z-bus-lab/dts/bindings/zb,bmi280.yaml` / `zb,max30105.yaml`.
+All three implement `ISensor` (`read(Sample&)` + `name()`), register a
+shell command of the same name (`bmi160|bmi280|max30105 read`), and keep a
+file-static `self_` set in the constructor so the shell handler can reach
+the instance. Each is Kconfig-gated (`CONFIG_APP_BMI160` etc.).
+
+## Bus and addresses (current wiring)
+
+All on I2C0, board-default pins **GPIO1=SDA / GPIO2=SCL** (the pinctrl
+was briefly remapped to GPIO8/GPIO9 during bring-up debugging, then
+reverted — see below):
+
+| Sensor | Address | Note |
+|---|---|---|
+| BMI160 | 0x68 | SDO grounded |
+| BMI280 | 0x68 | Module has **no SDO pin** (SDO grounded on-module); CS tied to 3V3 for I²C mode. When BMI160 is also fitted it must move to 0x69 (SDO high) to avoid collision |
+| MAX30105 | 0x57 | Fixed address |
+
+## `Bmi160` — wraps Zephyr's sensor driver
+
+Zephyr already ships a BMI160 driver (`CONFIG_BMI160`), so ours is a thin
+adapter: `sensor_sample_fetch()` (Zephyr 4.3 signature: device only), then
+`sensor_channel_get()` for accel X/Y/Z, gyro X/Y/Z, die temperature,
+converted from `sensor_value` to float (`val1 + val2·1e-6`). The fetch
+runs under the shared I2C bus lock (`I2c::lock()`) because one fetch spans
+several bus transfers. Config: `CONFIG_BMI160_TRIGGER_NONE=y` (polling,
+no trigger thread), DT node `compatible = "bosch,bmi160"`.
+
+## `Bmi280` — custom raw I2C driver
+
+No upstream Zephyr driver exists (BMI270's driver needs a config-file
+upload that BMI280 doesn't use). Sequence in the constructor:
+
+1. Read chip ID register `0x00`, log it, expect `0x24` (failures log
+   `no chip` / `bad id` and mark the driver not-ready — boot continues)
+2. Soft reset (`0xB6` to CMD `0x7E`), 2 ms settle
+3. Configure: accel/gyro ODR + bandwidth (`0xA7` to `0x40`/`0x42`),
+   ranges ±4 g (`0x41`) / ±500 dps (`0x43`), power on accel+gyro+temp
+   (`0x1C` to PWR_CTRL `0x7D`)
+4. `read()`: one 18-byte burst from `0x12` (accel×3, gyro×3, temp regs),
+   little-endian decode, scaling accel → m/s², gyro → rad/s, temp via
+   `23.875 + raw12·396.8/4096` (12-bit signed)
+
+## `Max30105` — custom raw I2C FIFO driver
+
+Also no upstream driver (MAX30101's differs). Constructor: part-ID probe
+(reg `0xFF` = `0x15`), reset, FIFO config (sample averaging + rollover),
+multi-LED mode (`0x07`) with slot mapping IR/red/green
+(`R_MODE1=0x12`, `R_MODE2=0x03`), SpO2 config (4096 nA range, 100 sps,
+411 µs pulse → `0x27`), LED currents. `read()` checks FIFO write≠read
+pointer (else `-EAGAIN`), bursts 9 bytes per sample from `FIFO_DATA`,
+masks 18-bit values → `v[0..2]` = IR/red/green raw counts.
+HR/SpO2 estimation is deliberately **not** in the driver — it's a Phase 2+
+DSP step (see chapter 06).
+
+## Bring-up status (honest state)
+
+As of writing: BMI280 is wired (3V3/GND/CS→3V3, SDA→GPIO1, SCL→GPIO2)
+but does **not ACK** — `i2c scan i2c@60013000` finds 0 devices at any
+address, in both pin orders tried, and module VCC once measured ~0.45 V,
+pointing at loose Dupont contacts. All drivers handle this gracefully
+(`not ready`/`no chip` warnings, shell `read fail -19`/`-ENODEV`).
+Resume steps are recorded in the project skill: reseat firmly, confirm
+steady 3.3 V at the module while wiggling, rescan, then `bmi280 read`.
+
+Debug aids left enabled for this: `CONFIG_I2C_SHELL`
+(`i2c scan/read/write …`), `CONFIG_GPIO_SHELL` (toggle pins to continuity-
+check wiring with a multimeter).
