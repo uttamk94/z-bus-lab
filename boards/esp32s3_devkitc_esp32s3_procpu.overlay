@@ -1,18 +1,20 @@
 /*
- * Use the ESP32-S3 native USB Serial/JTAG interface (/dev/ttyACM0)
- * as the Zephyr console instead of UART0 (GPIO43/44), which is not
- * connected to the host on this board setup.
+ * Console/shell on UART0 (GPIO43/44) via the board's UART USB-C port
+ * (CH340 bridge, /dev/ttyUSB0): flashing and logs both work over the
+ * bridge chip regardless of application state. (Native USB
+ * Serial/JTAG was wedged by an app crash loop; see skill notes.)
  */
 
 / {
 	chosen {
-		zephyr,console = &usb_serial;
-		zephyr,shell-uart = &usb_serial;
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
 	};
 };
 
-&usb_serial {
-	status = "okay";
+/* Embedded octal PSRAM (8 MiB, detected on this module) for frame pool. */
+&psram0 {
+	size = <DT_SIZE_M(8)>;
 };
 
 /* Sensors on I2C0 (board default GPIO1=SDA, GPIO2=SCL). BMI280 module

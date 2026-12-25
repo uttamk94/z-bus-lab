@@ -2,30 +2,58 @@
 
 #pragma once
 
-#include <interfaces/ISensor.h>
+#include <atomic>
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+#include <interfaces/Frame.h>
+#include <interfaces/IStep.h>
 #include <interfaces/ISvc.h>
+#include <platform/MsgQ.h>
+#include <platform/Mutex.h>
+#include <platform/Pool.h>
+#include <platform/Thread.h>
 
 namespace zb {
 
-/** @brief Filter service stub. */
+/** @brief DSP chain feature service. */
 class FilterSvc final : public ISvc {
 public:
-	/** @brief Bind input sensor. */
-	explicit FilterSvc(ISensor &in) : in_(in)
-	{
-	}
+	/** @brief Bind in/out queues and pool. */
+	FilterSvc(MsgQ<Frame> &in, MsgQ<Frame> &out, Pool &pool);
 
 	/** @brief Init service. */
 	int init() override;
 
-	/** @brief Start service. */
+	/** @brief Start service thread. */
 	int start() override;
 
-	/** @brief Stop service. */
+	/** @brief Stop service thread. */
 	void stop() override;
 
+	/** @brief Copy counters (in, out, drop). */
+	void stat(int &in, int &out, int &drop) const;
+
+	/** @brief Copy last output frame. */
+	bool lastOut(Frame &out);
+
 private:
-	ISensor &in_;
+	static void loop(void *arg);
+	void saveLast(Frame &slot, const Frame &f);
+
+	MsgQ<Frame> &in_;
+	MsgQ<Frame> &out_;
+	Pool &pool_;
+	std::vector<std::unique_ptr<IStep>> steps_;
+	Thread thr_;
+	std::atomic<bool> run_{false};
+	std::atomic<uint32_t> inN_{0};
+	std::atomic<uint32_t> outN_{0};
+	std::atomic<uint32_t> dropN_{0};
+	Mutex m_;
+	Frame lastIn_{};
+	Frame lastOut_{};
 };
 
 } // namespace zb

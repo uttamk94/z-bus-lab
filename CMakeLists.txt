@@ -5,6 +5,7 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(z-bus-lab)
 
+add_subdirectory(modules/dsp)
 add_subdirectory(modules/platform)
 add_subdirectory(modules/interfaces)
 add_subdirectory(modules/drivers)

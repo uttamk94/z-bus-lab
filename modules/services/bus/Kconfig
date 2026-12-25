@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_BUS
+	bool "Sensor data bus (fan-out)"
+	default y
+	help
+	  Distributes pooled frames to per-feature subscriber queues.

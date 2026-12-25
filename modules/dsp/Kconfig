@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_DSP
+	bool "DSP steps"
+	default n
+	help
+	  Signal-processing steps (Avg now, FFT/Biquad later).

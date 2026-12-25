@@ -49,7 +49,8 @@ int cmd(const struct shell *sh, size_t argc, char **argv)
 		shell_error(sh, "read fail %d", rc);
 		return 0;
 	}
-	shell_print(sh, "ir %.0f red %.0f grn %.0f", s.v[0], s.v[1], s.v[2]);
+	shell_print(sh, "ir %.0f red %.0f grn %.0f", static_cast<double>(s.v[0]),
+		    static_cast<double>(s.v[1]), static_cast<double>(s.v[2]));
 	return 0;
 }
 #endif

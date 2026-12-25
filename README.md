@@ -11,6 +11,11 @@ build command
 (zephyr-env) ~/zephyrproject$ west espressif monitor
 ```
 
+Use the board's **UART** USB-C port (CH340 bridge, `/dev/ttyUSB0`) for
+flash + monitor: console/shell are on UART0, and the bridge chip works
+regardless of application state (see flash partition section for why the
+native USB port was abandoned).
+
 memory mapping report generation
 
 Run from the workspace root after a normal build. This prints a per-symbol,
@@ -56,18 +61,19 @@ project structure and orchestration
 ```text
 z-bus-lab/
 ├── CMakeLists.txt / Kconfig / prj.conf
-├── boards/                 # USB console + flash partition overlay
+├── boards/                 # UART0 console + flash partitions + sensor DT overlay
 ├── src/                    # main.cpp (entry), App.h/App.cpp (orchestrator)
 └── modules/
-    ├── platform/           # Thread, Mutex, MsgQ, Timer wrappers over Zephyr
-    ├── interfaces/         # ISensor, ISvc, IStore, IFs, ILink, Sample (contracts)
+    ├── platform/           # Thread, Mutex, MsgQ, Timer, I2c, Pool wrappers over Zephyr
+    ├── interfaces/         # ISensor, ISvc, IStore, IFs, ILink, IStep, Sample, Frame (contracts)
     ├── drivers/            # Bmi160 (Zephyr driver wrap), Bmi280 + Max30105 (raw I2C), shell `read` each
-    ├── services/filter/    # FilterSvc stub (Phase 2)
+    ├── services/           # bus (fan-out), poll (producer/injector), filter (DSP chain host)
+    ├── dsp/                # Avg moving-average step (IStep pipeline)
     ├── storage/            # NvDb + Fs stubs (Phase 3: NVS database + littlefs)
     ├── ble/                # BleLink stub (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
-    ├── log/                # Dump stub (Phase 6 coredump export)
-    └── shell/              # `app ping|ver|log` commands over USB serial
+    ├── log/                # Log API (below) + Dump stub (Phase 6 coredump export)
+    └── shell/              # `app ping|ver|log` commands over UART serial
 ```
 
 Rules: headers are `.h` with one-line Doxygen `@brief` only (no doc
@@ -82,6 +88,36 @@ wires them by interface reference, and starts them in dependency order
 queues between per-module threads — no direct service-to-service calls.
 Phase 0 is implemented and verified on hardware: boot logs, platform
 self-test (Thread+Mutex+MsgQ), and shell prompt all work.
+
+sensors (phase 1, implemented — live verification pending wiring)
+
+All on I2C0 (GPIO1=SDA, GPIO2=SCL; `i2c scan i2c@60013000` to probe):
+
+| Sensor | Driver | Address | Shell |
+|---|---|---|---|
+| BMI160 IMU | wraps Zephyr `CONFIG_BMI160` sensor API | 0x68 | `bmi160 read` |
+| BMI280 IMU | raw I2C (no upstream driver): chip-ID probe, soft reset, accel/gyro config, burst poll | 0x68 (module has no SDO pin; CS tied to 3V3) | `bmi280 read` |
+| MAX30105 pulse | raw I2C FIFO, multi-LED mode (IR/red/green raw; HR/SpO2 is Phase 2+) | 0x57 | `max30105 read` |
+
+`Sample.v[8]`: IMU = accel xyz, gyro xyz, temp; MAX30105 = IR/red/green raw.
+BMI280 currently does not ACK (loose wiring suspected — VCC measured
+~0.45 V); drivers fail gracefully (`-ENODEV`) until wiring is fixed.
+Debug aids enabled: `CONFIG_I2C_SHELL`, `CONFIG_GPIO_SHELL`.
+
+data pipeline (phase 2, implemented and hardware-verified)
+
+Zero-copy design: producers burst into pooled blocks (`platform/Pool`,
+64×4 KiB in PSRAM — octal 8 MiB enabled via `CONFIG_ESP_SPIRAM` +
+`&psram0` DT size) and publish refcounted `Frame` handles (id/seq/ts/len,
+~24 B) that fan out through `services/bus` to per-feature queues with
+per-subscriber drop counters (lossless/crit stall enforcement lands with
+Phase 3 storage). `services/poll` producers (fake injector now, real
+sensor pollers after wiring fix) stamp seq/ts and publish. Features are
+DSP chains (`interfaces/IStep`: `run(Frame&, Pool&) -> bool`, in-place
+transform) hosted by `services/filter/FilterSvc`; first step is
+`dsp/Avg` moving average (`CONFIG_APP_FILTER_WIN`). Verified on hardware:
+`poll inject` → raw + filtered (`filt`) logs from the `cons` thread with
+correct averages, `filter stats` in=8 out=8 drop=0, `bus stats` subs=2.
 
 universal logging API
 
