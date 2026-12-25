@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
+source "$(APPLICATION_SOURCE_DIR)/modules/dsp/Kconfig"
 source "$(APPLICATION_SOURCE_DIR)/modules/platform/Kconfig"
 source "$(APPLICATION_SOURCE_DIR)/modules/drivers/Kconfig"
 source "$(APPLICATION_SOURCE_DIR)/modules/services/Kconfig"

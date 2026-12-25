@@ -8,5 +8,6 @@ if(CONFIG_APP_PLATFORM)
 		src/Mutex.cpp
 		src/Timer.cpp
 		src/I2c.cpp
+		src/Pool.cpp
 	)
 endif()

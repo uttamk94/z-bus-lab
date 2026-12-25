@@ -4,7 +4,7 @@
 
 int main(void)
 {
-	zb::App app{};
+	static zb::App app{};
 
 	int rc = app.init();
 	if (rc != 0) {

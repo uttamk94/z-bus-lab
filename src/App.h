@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <memory>
 
 #include <platform/Mutex.h>
@@ -18,6 +19,14 @@
 #include <drivers/Max30105.h>
 #endif
 
+#ifdef CONFIG_APP_FILTER
+#include <platform/Pool.h>
+#include <platform/Thread.h>
+#include <services/Bus.h>
+#include <services/FilterSvc.h>
+#include <services/Poll.h>
+#endif
+
 namespace zb {
 
 /** @brief App orchestrator and composition root. */
@@ -30,7 +39,24 @@ public:
 	int start();
 
 private:
+#ifdef CONFIG_APP_FILTER
+	static void consLoop(void *arg);
+#endif
+
 	Mutex i2cM_;
+
+#ifdef CONFIG_APP_FILTER
+	Pool pool_;
+	Bus bus_;
+	MsgQ<Frame> rawQ_{16};
+	MsgQ<Frame> filtIn_{16};
+	MsgQ<Frame> filtOut_{16};
+	std::unique_ptr<FilterSvc> filter_;
+	std::unique_ptr<Poll> poll_;
+	Thread cons_;
+	std::atomic<bool> runCons_{false};
+	void *poolMem_ = nullptr;
+#endif
 
 #ifdef CONFIG_APP_BMI160
 	std::unique_ptr<I2c> bus16_;

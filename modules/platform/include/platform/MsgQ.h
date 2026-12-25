@@ -4,18 +4,26 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <new>
 
 #include <zephyr/kernel.h>
 
 namespace zb {
 
 /** @brief Typed Zephyr message queue. */
-template <typename T, size_t N> class MsgQ {
+template <typename T> class MsgQ {
 public:
-	/** @brief Create queue. */
-	MsgQ()
+	/** @brief Create queue with depth. */
+	explicit MsgQ(uint32_t depth)
 	{
-		k_msgq_init(&q_, buf_, sizeof(T), N);
+		buf_ = new (std::nothrow) char[depth * sizeof(T)];
+		k_msgq_init(&q_, buf_, sizeof(T), depth);
+	}
+
+	/** @brief Free queue buffer. */
+	~MsgQ()
+	{
+		delete[] buf_;
 	}
 
 	MsgQ(const MsgQ &) = delete;
@@ -33,9 +41,15 @@ public:
 		return k_msgq_get(&q_, &item, K_NO_WAIT) == 0;
 	}
 
+	/** @brief Get item, wait ms. */
+	bool get(T &item, uint32_t ms)
+	{
+		return k_msgq_get(&q_, &item, K_MSEC(ms)) == 0;
+	}
+
 private:
 	k_msgq q_{};
-	alignas(8) char buf_[N * sizeof(T)];
+	alignas(8) char *buf_ = nullptr;
 };
 
 } // namespace zb

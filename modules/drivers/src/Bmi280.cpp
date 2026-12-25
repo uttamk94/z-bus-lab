@@ -57,7 +57,10 @@ int cmd(const struct shell *sh, size_t argc, char **argv)
 		return 0;
 	}
 	shell_print(sh, "acc %.3f %.3f %.3f gyr %.3f %.3f %.3f temp %.2f",
-		    s.v[0], s.v[1], s.v[2], s.v[3], s.v[4], s.v[5], s.v[6]);
+		    static_cast<double>(s.v[0]), static_cast<double>(s.v[1]),
+		    static_cast<double>(s.v[2]), static_cast<double>(s.v[3]),
+		    static_cast<double>(s.v[4]), static_cast<double>(s.v[5]),
+		    static_cast<double>(s.v[6]));
 	return 0;
 }
 #endif

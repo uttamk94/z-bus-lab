@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_POLL
+	bool "Producer poll service"
+	default y
+	depends on APP_BUS
+	help
+	  Per-bus producer scheduling, publishing frames to the bus.
