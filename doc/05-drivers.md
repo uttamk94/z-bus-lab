@@ -3,10 +3,11 @@
 Folder: `modules/drivers/` (`Bmi160`, `Bmi280`, `Max30105`), plus
 devicetree nodes in the board overlay and custom bindings in
 `z-bus-lab/dts/bindings/zb,bmi280.yaml` / `zb,max30105.yaml`.
-All three implement `ISensor` (`read(Sample&)` + `name()`), register a
-shell command of the same name (`bmi160|bmi280|max30105 read`), and keep a
-file-static `self_` set in the constructor so the shell handler can reach
-the instance. Each is Kconfig-gated (`CONFIG_APP_BMI160` etc.).
+All three implement `ISensor` (`read(Sample&)` + `name()`). Their shell
+commands (`bmi160|bmi280|max30105 read`) live in
+`modules/shell/src/SensorShell.cpp` (chapter 07) and reach instances via
+the `Reg` registry — driver files contain no shell code. Each driver is
+Kconfig-gated (`CONFIG_APP_BMI160` etc.).
 
 ## Bus and addresses (current wiring)
 

@@ -3,41 +3,14 @@
 #include <services/Bus.h>
 
 #include <errno.h>
-#include <string.h>
 
 #include <zephyr/kernel.h>
-#include <zephyr/shell/shell.h>
 
 #include <log/Log.h>
 
 namespace zb {
-namespace {
 
-Bus *self_;
-
-#ifdef CONFIG_SHELL
-int cmd(const struct shell *sh, size_t argc, char **argv)
-{
-	if (argc < 2 || strcmp(argv[1], "stats") != 0 || self_ == nullptr) {
-		shell_print(sh, "usage: bus stats");
-		return 0;
-	}
-	Bus::Stat s{};
-	self_->stat(s);
-	shell_print(sh, "in=%u drop=%u subs=%d", s.in, s.drop, s.subs);
-	for (int i = 0; i < s.subs; i++) {
-		shell_print(sh, " sub%d drop=%u", i, s.subDrop[i]);
-	}
-	return 0;
-}
-#endif
-
-} // namespace
-
-Bus::Bus()
-{
-	self_ = this;
-}
+Bus::Bus() = default;
 
 int Bus::init()
 {
@@ -133,9 +106,5 @@ void Bus::loop(void *arg)
 		f.dec();
 	}
 }
-
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(bus, NULL, "sensor bus", cmd);
-#endif
 
 } // namespace zb

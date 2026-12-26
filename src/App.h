@@ -19,6 +19,10 @@
 #include <drivers/Max30105.h>
 #endif
 
+#ifdef CONFIG_APP_STORAGE
+#include <storage/Nvs.h>
+#endif
+
 #ifdef CONFIG_APP_FILTER
 #include <platform/Pool.h>
 #include <platform/Thread.h>
@@ -71,6 +75,10 @@ private:
 #ifdef CONFIG_APP_MAX30105
 	std::unique_ptr<I2c> bus01_;
 	std::unique_ptr<Max30105> max30105_;
+#endif
+
+#ifdef CONFIG_APP_STORAGE
+	std::unique_ptr<Nvs> nvs_;
 #endif
 };
 
