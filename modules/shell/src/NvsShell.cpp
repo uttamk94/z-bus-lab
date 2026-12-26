@@ -5,13 +5,13 @@
 
 #include <zephyr/shell/shell.h>
 
+#include <shell/Cmd.h>
 #include <shell/Reg.h>
 #include <storage/Nvs.h>
 
 namespace zb {
-namespace {
 
-int cmd(const struct shell *sh, size_t argc, char **argv)
+int cmdNvs(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || Reg::nvs == nullptr) {
 		shell_print(sh, "usage: nvs <put|get|del|stats> [id] [val]");
@@ -46,11 +46,5 @@ int cmd(const struct shell *sh, size_t argc, char **argv)
 	}
 	return 0;
 }
-
-} // namespace
-
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(nvs, NULL, "plain nvs (storage partition)", cmd);
-#endif
 
 } // namespace zb

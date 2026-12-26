@@ -76,7 +76,7 @@ z-bus-lab/
     ├── ble/                # BleLink stub (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
     ├── log/                # Log API (below) + Dump stub (Phase 6 coredump export)
-    └── shell/              # ALL shell/test commands (app/sensor/nvs/bus/poll/filter) — excluded from prod builds
+    └── shell/              # ALL shell/test commands under single root `zb` — excluded from prod builds
 ```
 
 Diagrams (high-level architecture, dependency graph, data flow, threading,

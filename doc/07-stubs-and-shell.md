@@ -49,14 +49,22 @@ builds (`CONFIG_APP_SHELL=n`, `CONFIG_SHELL=n`) therefore contain none
 of it — measured saving 11,008 B flash (636,004 → 624,996 B) and zero
 test strings (`poll inject`, usage texts) in the ELF.
 
-| File | Commands |
-|---|---|
-| `Shell.cpp` | `app ping` → `pong`; `app ver`; `app log <v\|d\|i\|w\|e\|c\|f>` sets runtime Log filter (chapter 04) |
-| `SensorShell.cpp` | `bmi160|bmi280|max30105 read` via `Reg` sensor pointers |
-| `NvsShell.cpp` | `nvs put|get|del|stats <id> [val]` via `Reg::nvs` |
-| `PipeShell.cpp` | `bus stats`, `filter stats`, `poll inject` (synthetic frame generation lives here — test code, not in `Poll`) |
+**One root command:** every app command lives under the single `zb`
+command (`SHELL_CMD_REGISTER(zb, …)` in `Shell.cpp`, dispatching to the
+per-area handlers declared in `shell/Cmd.h`). Zephyr's built-in commands
+(`i2c`, `gpio`, `log`, `kernel`, …) stay top-level, so project commands
+are instantly distinguishable (`app ping` → `command not found`):
 
-Verified interactively over UART (shell build): all commands above work
-as before the move (`poll inject` → raw+filtered logs, `filter stats`
-in=8 out=8, `nvs get 1` → persisted value, `bmi280 read` → graceful
-`-ENODEV` until wiring is fixed).
+```text
+zb ping
+zb ver
+zb log <v|d|i|w|e|c|f>                                  (Shell.cpp)
+zb sensor <bmi160|bmi280|max30105> read               (SensorShell.cpp)
+zb nvs <put|get|del|stats> [id] [val]                 (NvsShell.cpp)
+zb bus stats | zb poll inject | zb filter stats       (PipeShell.cpp)
+```
+
+Verified interactively over UART (shell build): `zb` prints usage,
+`zb ping` → `pong`, `zb poll inject` → raw+filtered logs,
+`zb filter stats` in=8 out=8, `zb nvs get 1` → persisted value,
+`zb sensor bmi280 read` → graceful `-ENODEV` until wiring is fixed.

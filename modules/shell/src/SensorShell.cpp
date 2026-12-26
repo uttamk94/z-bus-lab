@@ -3,10 +3,9 @@
 #include <errno.h>
 #include <string.h>
 
-#include <zephyr/shell/shell.h>
-
 #include <interfaces/ISensor.h>
 #include <interfaces/Sample.h>
+#include <shell/Cmd.h>
 #include <shell/Reg.h>
 
 namespace zb {
@@ -29,32 +28,10 @@ int readImu(const struct shell *sh, ISensor *s)
 	return 0;
 }
 
-int cmd160(const struct shell *sh, size_t argc, char **argv)
+int readMax(const struct shell *sh, ISensor *s)
 {
-	if (argc < 2 || strcmp(argv[1], "read") != 0) {
-		shell_print(sh, "usage: bmi160 read");
-		return 0;
-	}
-	return readImu(sh, Reg::s160);
-}
-
-int cmd280(const struct shell *sh, size_t argc, char **argv)
-{
-	if (argc < 2 || strcmp(argv[1], "read") != 0) {
-		shell_print(sh, "usage: bmi280 read");
-		return 0;
-	}
-	return readImu(sh, Reg::s280);
-}
-
-int cmdMax(const struct shell *sh, size_t argc, char **argv)
-{
-	if (argc < 2 || strcmp(argv[1], "read") != 0) {
-		shell_print(sh, "usage: max30105 read");
-		return 0;
-	}
 	Sample out{};
-	int rc = Reg::smax != nullptr ? Reg::smax->read(out) : -ENODEV;
+	int rc = s != nullptr ? s->read(out) : -ENODEV;
 
 	if (rc != 0) {
 		shell_error(sh, "read fail %d", rc);
@@ -67,10 +44,23 @@ int cmdMax(const struct shell *sh, size_t argc, char **argv)
 
 } // namespace
 
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(bmi160, NULL, "bmi160 sensor", cmd160);
-SHELL_CMD_REGISTER(bmi280, NULL, "bmi280 sensor", cmd280);
-SHELL_CMD_REGISTER(max30105, NULL, "max30105 sensor", cmdMax);
-#endif
+int cmdSensor(const struct shell *sh, size_t argc, char **argv)
+{
+	if (argc < 3 || strcmp(argv[2], "read") != 0) {
+		shell_print(sh, "usage: zb sensor <bmi160|bmi280|max30105> read");
+		return 0;
+	}
+	if (strcmp(argv[1], "bmi160") == 0) {
+		return readImu(sh, Reg::s160);
+	}
+	if (strcmp(argv[1], "bmi280") == 0) {
+		return readImu(sh, Reg::s280);
+	}
+	if (strcmp(argv[1], "max30105") == 0) {
+		return readMax(sh, Reg::smax);
+	}
+	shell_print(sh, "usage: zb sensor <bmi160|bmi280|max30105> read");
+	return 0;
+}
 
 } // namespace zb

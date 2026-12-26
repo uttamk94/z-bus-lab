@@ -9,6 +9,7 @@
 #include <platform/Pool.h>
 #include <services/Bus.h>
 #include <services/FilterSvc.h>
+#include <shell/Cmd.h>
 #include <shell/Reg.h>
 
 namespace zb {
@@ -40,6 +41,8 @@ bool inject(int cnt)
 	}
 	return true;
 }
+
+} // namespace
 
 int cmdBus(const struct shell *sh, size_t argc, char **argv)
 {
@@ -86,13 +89,5 @@ int cmdFilter(const struct shell *sh, size_t argc, char **argv)
 	}
 	return 0;
 }
-
-} // namespace
-
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(bus, NULL, "sensor bus", cmdBus);
-SHELL_CMD_REGISTER(poll, NULL, "frame producer", cmdPoll);
-SHELL_CMD_REGISTER(filter, NULL, "filter service", cmdFilter);
-#endif
 
 } // namespace zb
