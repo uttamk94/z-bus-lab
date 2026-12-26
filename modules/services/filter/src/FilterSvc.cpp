@@ -3,11 +3,9 @@
 #include <services/FilterSvc.h>
 
 #include <errno.h>
-#include <string.h>
 
 #include <zephyr/autoconf.h>
 #include <zephyr/kernel.h>
-#include <zephyr/shell/shell.h>
 
 #include <log/Log.h>
 
@@ -16,39 +14,10 @@
 #endif
 
 namespace zb {
-namespace {
-
-FilterSvc *self_;
-
-#ifdef CONFIG_SHELL
-int cmd(const struct shell *sh, size_t argc, char **argv)
-{
-	if (argc < 2 || strcmp(argv[1], "stats") != 0 || self_ == nullptr) {
-		shell_print(sh, "usage: filter stats");
-		return 0;
-	}
-	int in = 0;
-	int out = 0;
-	int drop = 0;
-	self_->stat(in, out, drop);
-	shell_print(sh, "in=%d out=%d drop=%d", in, out, drop);
-	Frame f;
-	if (self_->lastOut(f)) {
-		shell_print(sh, "last v0=%.2f v6=%.2f seq=%u",
-			    static_cast<double>(f.f32()[0]),
-			    static_cast<double>(f.f32()[6]), f.seq);
-		f.dec();
-	}
-	return 0;
-}
-#endif
-
-} // namespace
 
 FilterSvc::FilterSvc(MsgQ<Frame> &in, MsgQ<Frame> &out, Pool &pool)
 	: in_(in), out_(out), pool_(pool)
 {
-	self_ = this;
 }
 
 int FilterSvc::init()
@@ -132,9 +101,5 @@ void FilterSvc::loop(void *arg)
 		f.dec();
 	}
 }
-
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(filter, NULL, "filter service", cmd);
-#endif
 
 } // namespace zb

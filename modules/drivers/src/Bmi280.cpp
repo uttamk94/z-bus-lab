@@ -3,10 +3,8 @@
 #include <drivers/Bmi280.h>
 
 #include <errno.h>
-#include <string.h>
 
 #include <zephyr/kernel.h>
-#include <zephyr/shell/shell.h>
 
 #include <log/Log.h>
 
@@ -25,8 +23,6 @@ enum Reg : uint8_t {
 	R_CMD = 0x7E,
 };
 
-Bmi280 *self_;
-
 int16_t s16(const uint8_t *p)
 {
 	return static_cast<int16_t>(static_cast<uint16_t>(p[0]) |
@@ -43,33 +39,10 @@ float gyrF(int16_t raw)
 	return static_cast<float>(raw) * (8.72665f / 32768.f);
 }
 
-#ifdef CONFIG_SHELL
-int cmd(const struct shell *sh, size_t argc, char **argv)
-{
-	if (argc < 2 || strcmp(argv[1], "read") != 0) {
-		shell_print(sh, "usage: bmi280 read");
-		return 0;
-	}
-	Sample s{};
-	int rc = self_ != nullptr ? self_->read(s) : -ENODEV;
-	if (rc != 0) {
-		shell_error(sh, "read fail %d", rc);
-		return 0;
-	}
-	shell_print(sh, "acc %.3f %.3f %.3f gyr %.3f %.3f %.3f temp %.2f",
-		    static_cast<double>(s.v[0]), static_cast<double>(s.v[1]),
-		    static_cast<double>(s.v[2]), static_cast<double>(s.v[3]),
-		    static_cast<double>(s.v[4]), static_cast<double>(s.v[5]),
-		    static_cast<double>(s.v[6]));
-	return 0;
-}
-#endif
-
 } // namespace
 
 Bmi280::Bmi280(I2c &bus) : bus_(bus)
 {
-	self_ = this;
 	uint8_t id = 0;
 
 	if (bus_.rd(R_ID, &id, 1) != 0) {
@@ -136,9 +109,5 @@ const char *Bmi280::name() const
 {
 	return "bmi280";
 }
-
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(bmi280, NULL, "bmi280 sensor", cmd);
-#endif
 
 } // namespace zb

@@ -3,51 +3,24 @@
 #include <drivers/Bmi160.h>
 
 #include <errno.h>
-#include <string.h>
 
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/kernel.h>
-#include <zephyr/shell/shell.h>
 
 #include <log/Log.h>
 
 namespace zb {
 namespace {
 
-Bmi160 *self_;
-
 float toF(const struct sensor_value &v)
 {
 	return static_cast<float>(v.val1) + static_cast<float>(v.val2) * 1e-6f;
 }
 
-#ifdef CONFIG_SHELL
-int cmd(const struct shell *sh, size_t argc, char **argv)
-{
-	if (argc < 2 || strcmp(argv[1], "read") != 0) {
-		shell_print(sh, "usage: bmi160 read");
-		return 0;
-	}
-	Sample s{};
-	int rc = self_ != nullptr ? self_->read(s) : -ENODEV;
-	if (rc != 0) {
-		shell_error(sh, "read fail %d", rc);
-		return 0;
-	}
-	shell_print(sh, "acc %.3f %.3f %.3f gyr %.3f %.3f %.3f temp %.2f",
-		    static_cast<double>(s.v[0]), static_cast<double>(s.v[1]),
-		    static_cast<double>(s.v[2]), static_cast<double>(s.v[3]),
-		    static_cast<double>(s.v[4]), static_cast<double>(s.v[5]),
-		    static_cast<double>(s.v[6]));
-	return 0;
-}
-#endif
-
 } // namespace
 
 Bmi160::Bmi160(const device *dev, I2c &bus) : dev_(dev), bus_(bus)
 {
-	self_ = this;
 	if (!ok()) {
 		Log::w("bmi160", "not ready");
 	}
@@ -117,9 +90,5 @@ const char *Bmi160::name() const
 {
 	return "bmi160";
 }
-
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(bmi160, NULL, "bmi160 sensor", cmd);
-#endif
 
 } // namespace zb

@@ -3,14 +3,28 @@
 #include <string.h>
 
 #include <log/Log.h>
+#include <shell/Cmd.h>
 
 #include <zephyr/autoconf.h>
 #include <zephyr/shell/shell.h>
 
-static int cmdApp(const struct shell *sh, size_t argc, char **argv)
+static void usage(const struct shell *sh)
+{
+	shell_print(sh, "usage: zb <ping|ver|log|sensor|nvs|bus|poll|filter> ...");
+	shell_print(sh, "  zb ping");
+	shell_print(sh, "  zb ver");
+	shell_print(sh, "  zb log <v|d|i|w|e|c|f>");
+	shell_print(sh, "  zb sensor <bmi160|bmi280|max30105> read");
+	shell_print(sh, "  zb nvs <put|get|del|stats> [id] [val]");
+	shell_print(sh, "  zb bus stats");
+	shell_print(sh, "  zb poll inject");
+	shell_print(sh, "  zb filter stats");
+}
+
+static int cmdZb(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2) {
-		shell_print(sh, "usage: app <ping|ver|log v>");
+		usage(sh);
 		return 0;
 	}
 	if (strcmp(argv[1], "ping") == 0) {
@@ -32,10 +46,20 @@ static int cmdApp(const struct shell *sh, size_t argc, char **argv)
 		zb::Log::set(lv);
 		shell_print(sh, "log level set");
 		zb::Log::v("shell", "verbose on");
+	} else if (strcmp(argv[1], "sensor") == 0) {
+		return zb::cmdSensor(sh, argc - 1, argv + 1);
+	} else if (strcmp(argv[1], "nvs") == 0) {
+		return zb::cmdNvs(sh, argc - 1, argv + 1);
+	} else if (strcmp(argv[1], "bus") == 0) {
+		return zb::cmdBus(sh, argc - 1, argv + 1);
+	} else if (strcmp(argv[1], "poll") == 0) {
+		return zb::cmdPoll(sh, argc - 1, argv + 1);
+	} else if (strcmp(argv[1], "filter") == 0) {
+		return zb::cmdFilter(sh, argc - 1, argv + 1);
 	} else {
-		shell_error(sh, "unknown cmd");
+		usage(sh);
 	}
 	return 0;
 }
 
-SHELL_CMD_REGISTER(app, NULL, "app commands", cmdApp);
+SHELL_CMD_REGISTER(zb, NULL, "z-bus-lab commands", cmdZb);

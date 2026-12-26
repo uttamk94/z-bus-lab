@@ -27,9 +27,6 @@ public:
 	/** @brief Stop producer thread. */
 	void stop() override;
 
-	/** @brief Inject synthetic frames. */
-	bool inject(int cnt);
-
 private:
 	static void loop(void *arg);
 
@@ -37,7 +34,6 @@ private:
 	Pool &pool_;
 	Thread thr_;
 	std::atomic<bool> run_{false};
-	std::atomic<uint32_t> seq_{0};
 };
 
 } // namespace zb

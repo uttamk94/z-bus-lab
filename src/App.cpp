@@ -20,6 +20,10 @@
 #include <platform/Mutex.h>
 #include <platform/Thread.h>
 
+#ifdef CONFIG_APP_SHELL
+#include <shell/Reg.h>
+#endif
+
 namespace zb {
 namespace {
 
@@ -70,6 +74,12 @@ int App::init()
 		filter_->init();
 		poll_ = std::make_unique<Poll>(bus_, pool_);
 		poll_->init();
+#ifdef CONFIG_APP_SHELL
+		Reg::bus = &bus_;
+		Reg::filter = filter_.get();
+		Reg::poll = poll_.get();
+		Reg::pool = &pool_;
+#endif
 		Log::i("app", "pool %s left=%d", mem != nullptr ? "ok" : "fail", pool_.left());
 	}
 #endif
@@ -78,18 +88,35 @@ int App::init()
 	bus16_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x68, i2cM_);
 	bmi160_ = std::make_unique<Bmi160>(DEVICE_DT_GET(DT_NODELABEL(bmi160)), *bus16_);
 	Log::i("app", "bmi160 %s", bmi160_->ok() ? "ok" : "not ready");
+#ifdef CONFIG_APP_SHELL
+	Reg::s160 = bmi160_.get();
+#endif
 #endif
 
 #ifdef CONFIG_APP_BMI280
 	bus28_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x68, i2cM_);
 	bmi280_ = std::make_unique<Bmi280>(*bus28_);
 	Log::i("app", "bmi280 %s", bmi280_->ok() ? "ok" : "not ready");
+#ifdef CONFIG_APP_SHELL
+	Reg::s280 = bmi280_.get();
+#endif
 #endif
 
 #ifdef CONFIG_APP_MAX30105
 	bus01_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x57, i2cM_);
 	max30105_ = std::make_unique<Max30105>(*bus01_);
 	Log::i("app", "max30105 %s", max30105_->ok() ? "ok" : "not ready");
+#ifdef CONFIG_APP_SHELL
+	Reg::smax = max30105_.get();
+#endif
+#endif
+
+#ifdef CONFIG_APP_STORAGE
+	nvs_ = std::make_unique<Nvs>();
+	Log::i("app", "nvs %s", nvs_->init() == 0 ? "ok" : "fail");
+#ifdef CONFIG_APP_SHELL
+	Reg::nvs = nvs_.get();
+#endif
 #endif
 
 	return 0;

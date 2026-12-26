@@ -3,10 +3,8 @@
 #include <drivers/Max30105.h>
 
 #include <errno.h>
-#include <string.h>
 
 #include <zephyr/kernel.h>
-#include <zephyr/shell/shell.h>
 
 #include <log/Log.h>
 
@@ -28,38 +26,16 @@ enum Reg : uint8_t {
 	R_ID = 0xFF,
 };
 
-Max30105 *self_;
-
 uint32_t u24(const uint8_t *p)
 {
 	return ((static_cast<uint32_t>(p[0]) << 16) |
 		(static_cast<uint32_t>(p[1]) << 8) | p[2]) & 0x3FFFFu;
 }
 
-#ifdef CONFIG_SHELL
-int cmd(const struct shell *sh, size_t argc, char **argv)
-{
-	if (argc < 2 || strcmp(argv[1], "read") != 0) {
-		shell_print(sh, "usage: max30105 read");
-		return 0;
-	}
-	Sample s{};
-	int rc = self_ != nullptr ? self_->read(s) : -ENODEV;
-	if (rc != 0) {
-		shell_error(sh, "read fail %d", rc);
-		return 0;
-	}
-	shell_print(sh, "ir %.0f red %.0f grn %.0f", static_cast<double>(s.v[0]),
-		    static_cast<double>(s.v[1]), static_cast<double>(s.v[2]));
-	return 0;
-}
-#endif
-
 } // namespace
 
 Max30105::Max30105(I2c &bus) : bus_(bus)
 {
-	self_ = this;
 	uint8_t id = 0;
 
 	if (bus_.rd(R_ID, &id, 1) != 0) {
@@ -143,9 +119,5 @@ const char *Max30105::name() const
 {
 	return "max30105";
 }
-
-#ifdef CONFIG_SHELL
-SHELL_CMD_REGISTER(max30105, NULL, "max30105 sensor", cmd);
-#endif
 
 } // namespace zb

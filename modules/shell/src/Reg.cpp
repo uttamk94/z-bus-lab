@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+
+#include <shell/Reg.h>
+
+namespace zb {
+
+ISensor *Reg::s160 = nullptr;
+ISensor *Reg::s280 = nullptr;
+ISensor *Reg::smax = nullptr;
+Nvs *Reg::nvs = nullptr;
+Bus *Reg::bus = nullptr;
+FilterSvc *Reg::filter = nullptr;
+Poll *Reg::poll = nullptr;
+Pool *Reg::pool = nullptr;
+
+} // namespace zb
