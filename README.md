@@ -72,7 +72,7 @@ z-bus-lab/
     ├── drivers/            # Bmi160 (Zephyr driver wrap), Bmi280 + Max30105 (raw I2C), shell `read` each
     ├── services/           # bus (fan-out), poll (producer/injector), filter (DSP chain host)
     ├── dsp/                # Avg moving-average step (IStep pipeline)
-    ├── storage/            # Nvs (plain Zephyr NVS, storage partition) + Fs stub; nv reserved for custom DB
+    ├── storage/            # Nvs (plain Zephyr NVS, storage partition) + Fs (littlefs); nv reserved for custom DB
     ├── ble/                # BleLink stub (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
     ├── log/                # Log API (below) + Dump stub (Phase 6 coredump export)

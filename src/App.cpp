@@ -114,8 +114,11 @@ int App::init()
 #ifdef CONFIG_APP_STORAGE
 	nvs_ = std::make_unique<Nvs>();
 	Log::i("app", "nvs %s", nvs_->init() == 0 ? "ok" : "fail");
+	fs_ = std::make_unique<Fs>();
+	Log::i("app", "fs %s", fs_->init() == 0 ? "ok" : "fail");
 #ifdef CONFIG_APP_SHELL
 	Reg::nvs = nvs_.get();
+	Reg::fs = fs_.get();
 #endif
 #endif
 

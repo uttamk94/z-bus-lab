@@ -6,6 +6,7 @@ namespace zb {
 
 class ISensor;
 class Nvs;
+class Fs;
 class Bus;
 class FilterSvc;
 class Poll;
@@ -18,6 +19,7 @@ public:
 	static ISensor *s280;
 	static ISensor *smax;
 	static Nvs *nvs;
+	static Fs *fs;
 	static Bus *bus;
 	static FilterSvc *filter;
 	static Poll *poll;
