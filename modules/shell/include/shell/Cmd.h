@@ -14,6 +14,9 @@ int cmdSensor(const struct shell *sh, size_t argc, char **argv);
 /** @brief NVS subcommand handler. */
 int cmdNvs(const struct shell *sh, size_t argc, char **argv);
 
+/** @brief FS subcommand handler. */
+int cmdFs(const struct shell *sh, size_t argc, char **argv);
+
 /** @brief Bus subcommand handler. */
 int cmdBus(const struct shell *sh, size_t argc, char **argv);
 

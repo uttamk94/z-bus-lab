@@ -8,6 +8,7 @@ if(CONFIG_APP_SHELL)
 		src/Shell.cpp
 		src/SensorShell.cpp
 		src/NvsShell.cpp
+		src/FsShell.cpp
 		src/PipeShell.cpp
 	)
 endif()
