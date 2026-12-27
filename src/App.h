@@ -20,6 +20,7 @@
 #endif
 
 #ifdef CONFIG_APP_STORAGE
+#include <storage/Cfg.h>
 #include <storage/Fs.h>
 #include <storage/Nvs.h>
 #endif
@@ -79,6 +80,7 @@ private:
 #endif
 
 #ifdef CONFIG_APP_STORAGE
+	std::unique_ptr<Cfg> cfg_;
 	std::unique_ptr<Nvs> nvs_;
 	std::unique_ptr<Fs> fs_;
 #endif

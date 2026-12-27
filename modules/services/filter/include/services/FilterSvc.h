@@ -20,8 +20,8 @@ namespace zb {
 /** @brief DSP chain feature service. */
 class FilterSvc final : public ISvc {
 public:
-	/** @brief Bind in/out queues and pool. */
-	FilterSvc(MsgQ<Frame> &in, MsgQ<Frame> &out, Pool &pool);
+	/** @brief Bind in/out queues, pool, window. */
+	FilterSvc(MsgQ<Frame> &in, MsgQ<Frame> &out, Pool &pool, int win);
 
 	/** @brief Init service. */
 	int init() override;
@@ -38,6 +38,9 @@ public:
 	/** @brief Copy last output frame. */
 	bool lastOut(Frame &out);
 
+	/** @brief Set average window. */
+	void setWin(int win);
+
 private:
 	static void loop(void *arg);
 	void saveLast(Frame &slot, const Frame &f);
@@ -45,6 +48,7 @@ private:
 	MsgQ<Frame> &in_;
 	MsgQ<Frame> &out_;
 	Pool &pool_;
+	int win_;
 	std::vector<std::unique_ptr<IStep>> steps_;
 	Thread thr_;
 	std::atomic<bool> run_{false};

@@ -53,6 +53,24 @@ int App::init()
 {
 	Log::i("app", "init");
 
+#ifdef CONFIG_APP_STORAGE
+	nvs_ = std::make_unique<Nvs>();
+	int krc = nvs_->init();
+	Log::i("app", "kv %s", krc == 0 ? "ok" : "fail");
+	cfg_ = std::make_unique<Cfg>();
+	int crc = cfg_->init(*nvs_);
+	Log::i("app", "cfg %s win=%d", crc == 0 ? "ok" : "fail", cfg_->filterWin());
+	Log::set(static_cast<Lv>(cfg_->logLvl()));
+	fs_ = std::make_unique<Fs>();
+	int frc = fs_->init();
+	Log::i("app", "fs %s", frc == 0 ? "ok" : "fail");
+#ifdef CONFIG_APP_SHELL
+	Reg::cfg = cfg_.get();
+	Reg::nvs = nvs_.get();
+	Reg::fs = fs_.get();
+#endif
+#endif
+
 #ifdef CONFIG_APP_FILTER
 	{
 		const size_t blk = 4096;
@@ -70,7 +88,11 @@ int App::init()
 		bus_.init();
 		bus_.sub(rawQ_);
 		bus_.sub(filtIn_);
-		filter_ = std::make_unique<FilterSvc>(filtIn_, filtOut_, pool_);
+#ifdef CONFIG_APP_STORAGE
+		filter_ = std::make_unique<FilterSvc>(filtIn_, filtOut_, pool_, cfg_->filterWin());
+#else
+		filter_ = std::make_unique<FilterSvc>(filtIn_, filtOut_, pool_, CONFIG_APP_FILTER_WIN);
+#endif
 		filter_->init();
 		poll_ = std::make_unique<Poll>(bus_, pool_);
 		poll_->init();
@@ -80,14 +102,16 @@ int App::init()
 		Reg::poll = poll_.get();
 		Reg::pool = &pool_;
 #endif
-		Log::i("app", "pool %s left=%d", mem != nullptr ? "ok" : "fail", pool_.left());
+		int left = pool_.left();
+		Log::i("app", "pool %s left=%d", mem != nullptr ? "ok" : "fail", left);
 	}
 #endif
 
 #ifdef CONFIG_APP_BMI160
 	bus16_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x68, i2cM_);
 	bmi160_ = std::make_unique<Bmi160>(DEVICE_DT_GET(DT_NODELABEL(bmi160)), *bus16_);
-	Log::i("app", "bmi160 %s", bmi160_->ok() ? "ok" : "not ready");
+	bool ok160 = bmi160_->ok();
+	Log::i("app", "bmi160 %s", ok160 ? "ok" : "not ready");
 #ifdef CONFIG_APP_SHELL
 	Reg::s160 = bmi160_.get();
 #endif
@@ -96,7 +120,8 @@ int App::init()
 #ifdef CONFIG_APP_BMI280
 	bus28_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x68, i2cM_);
 	bmi280_ = std::make_unique<Bmi280>(*bus28_);
-	Log::i("app", "bmi280 %s", bmi280_->ok() ? "ok" : "not ready");
+	bool ok280 = bmi280_->ok();
+	Log::i("app", "bmi280 %s", ok280 ? "ok" : "not ready");
 #ifdef CONFIG_APP_SHELL
 	Reg::s280 = bmi280_.get();
 #endif
@@ -105,20 +130,10 @@ int App::init()
 #ifdef CONFIG_APP_MAX30105
 	bus01_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x57, i2cM_);
 	max30105_ = std::make_unique<Max30105>(*bus01_);
-	Log::i("app", "max30105 %s", max30105_->ok() ? "ok" : "not ready");
+	bool okMax = max30105_->ok();
+	Log::i("app", "max30105 %s", okMax ? "ok" : "not ready");
 #ifdef CONFIG_APP_SHELL
 	Reg::smax = max30105_.get();
-#endif
-#endif
-
-#ifdef CONFIG_APP_STORAGE
-	nvs_ = std::make_unique<Nvs>();
-	Log::i("app", "nvs %s", nvs_->init() == 0 ? "ok" : "fail");
-	fs_ = std::make_unique<Fs>();
-	Log::i("app", "fs %s", fs_->init() == 0 ? "ok" : "fail");
-#ifdef CONFIG_APP_SHELL
-	Reg::nvs = nvs_.get();
-	Reg::fs = fs_.get();
 #endif
 #endif
 
@@ -176,16 +191,18 @@ void App::consLoop(void *arg)
 		Frame f;
 
 		if (self->rawQ_.get(f, 100)) {
-			Log::i("cons", "raw id=%d seq=%u v0=%.1f v2=%.2f", f.id,
-			       f.seq, static_cast<double>(f.f32()[0]),
-			       static_cast<double>(f.f32()[2]));
+			float v0 = f.f32()[0];
+			float v2 = f.f32()[2];
+			Log::i("cons", "raw id=%d seq=%u v0=%.1f v2=%.2f", f.id, f.seq,
+			       static_cast<double>(v0), static_cast<double>(v2));
 			f.dec();
 			continue;
 		}
 		if (self->filtOut_.get(f, 0)) {
-			Log::i("cons", "filt id=%d seq=%u v0=%.1f v6=%.1f", f.id,
-			       f.seq, static_cast<double>(f.f32()[0]),
-			       static_cast<double>(f.f32()[6]));
+			float v0 = f.f32()[0];
+			float v6 = f.f32()[6];
+			Log::i("cons", "filt id=%d seq=%u v0=%.1f v6=%.1f", f.id, f.seq,
+			       static_cast<double>(v0), static_cast<double>(v6));
 			f.dec();
 		}
 	}

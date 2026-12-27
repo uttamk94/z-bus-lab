@@ -14,7 +14,7 @@ namespace zb {
 int cmdNvs(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || Reg::nvs == nullptr) {
-		shell_print(sh, "usage: nvs <put|get|del|stats> [id] [val]");
+		shell_print(sh, "usage: zb nvs <put|get|del|stats> [id] [val]");
 		return 0;
 	}
 	if (strcmp(argv[1], "stats") == 0) {
@@ -22,7 +22,7 @@ int cmdNvs(const struct shell *sh, size_t argc, char **argv)
 		return 0;
 	}
 	if (argc < 3) {
-		shell_print(sh, "usage: nvs <put|get|del> <id> [val]");
+		shell_print(sh, "usage: zb nvs <put|get|del> <id> [val]");
 		return 0;
 	}
 	uint16_t id = static_cast<uint16_t>(atoi(argv[2]));
@@ -42,7 +42,7 @@ int cmdNvs(const struct shell *sh, size_t argc, char **argv)
 		int rc = Reg::nvs->del(id);
 		shell_print(sh, rc == 0 ? "del ok" : "del fail %d", rc);
 	} else {
-		shell_print(sh, "usage: nvs <put|get|del|stats> [id] [val]");
+		shell_print(sh, "usage: zb nvs <put|get|del|stats> [id] [val]");
 	}
 	return 0;
 }

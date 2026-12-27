@@ -19,7 +19,7 @@ flowchart LR
         DSP["dsp/Avg<br/>future: Biquad, FFT"]
         FILT["services/filter<br/>chain host thread"]
         CONS["App consumer<br/>raw + filtered log"]
-        STUB["storage, ble, wifi<br/>stubs, Phases 3-5"]
+        STUB["ble, wifi<br/>stubs, Phases 4-5"]
     end
 
     subgraph PLAT["Platform (wrappers)"]
@@ -63,7 +63,7 @@ flowchart TD
     POLL["services/poll"]
     FILT["services/filter"]
     DSP["dsp (Avg)"]
-    STUB["storage, ble, wifi, log/Dump<br/>stubs"]
+    STUB["ble, wifi, log/Dump<br/>stubs"]
     LOG["log/Log<br/>universal API"]
     PLAT["platform<br/>Thread Mutex MsgQ Timer I2c Pool"]
     IFACE["interfaces<br/>ISensor ISvc IStore IFs ILink IStep Sample Frame"]
@@ -182,8 +182,8 @@ Flash (16 MiB, chapter 08 table for offsets):
          +---------------+ 3 MiB    slot0 (image-0)
          +---------------+ 3 MiB    slot1 (image-1, OTA)
          +---------------+ 64 KiB   scratch
-         +---------------+ 256 KiB  storage/NVS settings
          +---------------+ 512 KiB  littlefs
+         +---------------+ 256 KiB  nvs
          +---------------+ 5.5 MiB  nv database
          +---------------+ 512 KiB  coredump
          +---------------+ 3 MiB    log ring
@@ -195,8 +195,8 @@ RAM (current build, linker report):
 
 ```text
 Internal SRAM 512 KiB total (399 KiB usable DRAM region by linker)
-  +-- static data/BSS + stacks   ~64 KiB
-  +-- newlib heap arena          ~326 KiB (remaining DRAM)
+  +-- static data/BSS + stacks   ~97 KiB (99,360 B, recheck build)
+  +-- newlib heap arena          ~300 KiB (remaining DRAM)
 PSRAM 8 MiB (octal, enabled)
   +-- frame pool                  64 blocks x 4 KiB = 256 KiB
        (shared-multi-heap allocation; rest reserved)
@@ -224,7 +224,7 @@ z-bus-lab/
 |   |-- services/bus/         fan-out distributor (chapter 06)
 |   |-- services/poll/        producer/injector (chapter 06)
 |   |-- services/filter/      chain host (chapter 06)
-|   |-- storage/ ble/ wifi/   stubs (chapter 07)
+|   |-- storage/ (Nvs/Cfg/Fs), ble/ wifi/ stubs (chapter 07)
 |   `-- shell/                app shell commands (chapter 07)
 `-- doc/                      this manual
 ```

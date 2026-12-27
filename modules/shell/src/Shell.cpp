@@ -10,11 +10,12 @@
 
 static void usage(const struct shell *sh)
 {
-	shell_print(sh, "usage: zb <ping|ver|log|sensor|nvs|fs|bus|poll|filter> ...");
+	shell_print(sh, "usage: zb <ping|ver|log|sensor|cfg|nvs|fs|bus|poll|filter> ...");
 	shell_print(sh, "  zb ping");
 	shell_print(sh, "  zb ver");
 	shell_print(sh, "  zb log <v|d|i|w|e|c|f>");
 	shell_print(sh, "  zb sensor <bmi160|bmi280|max30105> read");
+	shell_print(sh, "  zb cfg <get|set> [key] [val]");
 	shell_print(sh, "  zb nvs <put|get|del|stats> [id] [val]");
 	shell_print(sh, "  zb fs <write|read|rm|ls|info> [name] [val]");
 	shell_print(sh, "  zb bus stats");
@@ -49,6 +50,8 @@ static int cmdZb(const struct shell *sh, size_t argc, char **argv)
 		zb::Log::v("shell", "verbose on");
 	} else if (strcmp(argv[1], "sensor") == 0) {
 		return zb::cmdSensor(sh, argc - 1, argv + 1);
+	} else if (strcmp(argv[1], "cfg") == 0) {
+		return zb::cmdCfg(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "nvs") == 0) {
 		return zb::cmdNvs(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "fs") == 0) {

@@ -83,14 +83,14 @@
 			reg = <0x620000 DT_SIZE_K(64)>;
 		};
 
-		storage_partition: partition@630000 {
-			label = "storage";
-			reg = <0x630000 DT_SIZE_K(256)>;
+		littlefs_partition: partition@630000 {
+			label = "littlefs";
+			reg = <0x630000 DT_SIZE_K(512)>;
 		};
 
-		littlefs_partition: partition@670000 {
-			label = "littlefs";
-			reg = <0x670000 DT_SIZE_K(512)>;
+		nvs_partition: partition@6b0000 {
+			label = "nvs";
+			reg = <0x6B0000 DT_SIZE_K(256)>;
 		};
 
 		nv_partition: partition@6f0000 {

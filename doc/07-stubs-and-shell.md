@@ -1,19 +1,37 @@
 # 07 — Storage, stubs (BLE/Wi-Fi/Dump) and the shell module
 
-## Storage module — plain Zephyr NVS + littlefs implemented
+## Storage module — own raw NVS (dedicated partition) + littlefs implemented
 
-`storage/Nvs.h/.cpp` is a thin wrapper over Zephyr's kvss NVS mounted on
-the **`storage` partition** (256 KiB, `FIXED_PARTITION_*` macros, sector
-size from flash page info): `init/ok/put(id)/get(id)/del(id)/stats` by
-numeric ID, all ops serialized on an internal mutex, shell commands
-`nvs put|get|del|stats <id> [val]`. `put()` stages unaligned sources
-through a 4 KiB aligned bounce buffer (some flash paths, e.g. MCUboot,
-reject unaligned source pointers; reads need no staging). Verified on hardware: boot logs
-`nvs ok`, `nvs stats` → `free=257032`, put/get round-trip, and the value
-survives a reboot. By user decision the custom record layer/`NvDb`
-design was dropped: the 5.5 MiB `nv` partition stays **untouched** for
-the future custom database (designed later), and `IStore` currently has
-no implementation. `Fs` mounts littlefs at `/lfs` on the 512 KiB
+`storage/Nvs.h/.cpp` is our own thin wrapper over Zephyr's kvss NVS
+engine, mounted on a **dedicated `nvs` partition** (256 KiB carved from
+the former `nv` range, `@0x6B0000`; `nv` DB area now `@0x6F0000`,
+5.5 MiB, still untouched). API is numeric-ID based
+(`init/ok/put(id)/get(id)/del(id)/stats`), mutex-serialized, with
+aligned bounce staging for unaligned write sources (some flash paths,
+e.g. MCUboot, reject unaligned pointers; reads need no staging).
+`storage/Cfg.h/.cpp` (application settings model) binds typed fields
+to the central ID registry (`interfaces/Ids.h`:
+`Id::FilterWin=1`, `Id::LogLvl=2`): `Cfg::init(Nvs&)` loads values
+(or defaults), `save(Nvs&)` writes both IDs; `App` applies them at
+boot (filter window at construction, log level via `Log::set()`), and
+`zb cfg get|set` (`CfgShell.cpp`) persists via `Nvs::put` and applies
+live (`FilterSvc::setWin`, `Log::set`). No Zephyr Settings framework
+is used (`CONFIG_SETTINGS` off); the former Settings-owned `storage`
+partition was removed entirely (space absorbed by `nv`, now 5.5 MiB).
+Verified on hardware:
+boot `kv ok` + `cfg ok win=4`, `zb cfg set filter/win 8` → `set ok`,
+`zb nvs put 7 hello-raw` → `val=hello-raw` after reboot, `zb nvs
+stats` → `free=1040360`.
+
+**NVS ID ownership (collision-proofing):** raw kvss NVS uses numeric
+IDs (`uint16_t`) that developers would otherwise hand-pick and collide
+on. Rule: **one partition = one owner subsystem**, and all raw IDs for
+a partition come from the central registry in `interfaces/Ids.h`
+(`enum class Id`) — never magic numbers scattered across modules.
+Currently the only raw-kvss user is `storage/Nvs` itself (on the
+dedicated `nvs` partition); the future custom DB will own `nv` the
+same way. `IStore` (string-key interface) currently has no
+implementation; the custom DB will provide one. `Fs` mounts littlefs at `/lfs` on the 512 KiB
 `littlefs` partition (auto-formats when blank; shell `zb fs
 write|read|rm|ls|info` in `FsShell.cpp`) — write/read/list and reboot
 persistence verified on hardware. Zephyr's built-in FS shell
@@ -101,11 +119,13 @@ zb ping
 zb ver
 zb log <v|d|i|w|e|c|f>                                  (Shell.cpp)
 zb sensor <bmi160|bmi280|max30105> read               (SensorShell.cpp)
-zb nvs <put|get|del|stats> [id] [val]                 (NvsShell.cpp)
+zb cfg <get|set> [filter/win|log/lvl] [val]           (CfgShell.cpp)
+zb nvs <put|get|del|stats> [id] [val]                  (NvsShell.cpp)
+zb fs <write|read|rm|ls|info> [name] [val]            (FsShell.cpp)
 zb bus stats | zb poll inject | zb filter stats       (PipeShell.cpp)
 ```
 
 Verified interactively over UART (shell build): `zb` prints usage,
 `zb ping` → `pong`, `zb poll inject` → raw+filtered logs,
-`zb filter stats` in=8 out=8, `zb nvs get 1` → persisted value,
+`zb filter stats` in=8 out=8, `zb cfg get` → persisted settings,
 `zb sensor bmi280 read` → graceful `-ENODEV` until wiring is fixed.

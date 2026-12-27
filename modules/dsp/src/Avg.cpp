@@ -3,11 +3,21 @@
 #include <dsp/Avg.h>
 
 #include <algorithm>
+#include <string.h>
 
 namespace zb {
 
 Avg::Avg(int win) : win_(std::clamp(win, 1, 16))
 {
+}
+
+void Avg::setWin(int win)
+{
+	win_ = std::clamp(win, 1, 16);
+	head_ = 0;
+	cnt_ = 0;
+	memset(sum_, 0, sizeof(sum_));
+	memset(buf_, 0, sizeof(buf_));
 }
 
 bool Avg::run(Frame &f, Pool &)

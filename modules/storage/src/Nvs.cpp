@@ -21,12 +21,12 @@ constexpr size_t kBounce = 4096;
 
 int Nvs::init()
 {
-	fs_.flash_device = FIXED_PARTITION_DEVICE(storage_partition);
+	fs_.flash_device = FIXED_PARTITION_DEVICE(nvs_partition);
 	if (!device_is_ready(fs_.flash_device)) {
 		Log::w("nvs", "flash not ready");
 		return -ENODEV;
 	}
-	fs_.offset = FIXED_PARTITION_OFFSET(storage_partition);
+	fs_.offset = FIXED_PARTITION_OFFSET(nvs_partition);
 	struct flash_pages_info info {};
 
 	int rc = flash_get_page_info_by_offs(fs_.flash_device, fs_.offset, &info);
@@ -35,7 +35,7 @@ int Nvs::init()
 		return rc;
 	}
 	fs_.sector_size = info.size;
-	fs_.sector_count = static_cast<uint16_t>(FIXED_PARTITION_SIZE(storage_partition) / info.size);
+	fs_.sector_count = static_cast<uint16_t>(FIXED_PARTITION_SIZE(nvs_partition) / info.size);
 	rc = nvs_mount(&fs_);
 	if (rc != 0) {
 		Log::e("nvs", "mount fail %d", rc);

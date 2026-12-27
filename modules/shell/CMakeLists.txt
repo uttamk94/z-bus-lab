@@ -7,6 +7,7 @@ if(CONFIG_APP_SHELL)
 		src/Reg.cpp
 		src/Shell.cpp
 		src/SensorShell.cpp
+		src/CfgShell.cpp
 		src/NvsShell.cpp
 		src/FsShell.cpp
 		src/PipeShell.cpp
