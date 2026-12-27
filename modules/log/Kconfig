@@ -6,6 +6,14 @@ config APP_LOG
 	help
 	  Static Log::v/d/i/w/e/c/f logging API over Zephyr logging.
 
+config APP_LOGSTORE
+	bool "Persistent log ring (FCB backend)"
+	default n
+	select FCB
+	depends on FLASH_MAP
+	help
+	  Zephyr log backend writing all logs to the log partition ring.
+
 config APP_DUMP
 	bool "Coredump export helper"
 	default n

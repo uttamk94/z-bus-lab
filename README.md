@@ -75,7 +75,7 @@ z-bus-lab/
     ├── storage/            # Nvs (raw kvss, own nvs partition) + Cfg (bound to NVS ids) + Fs (littlefs); nv reserved for custom DB
     ├── ble/                # BleLink stub (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
-    ├── log/                # Log API (below) + Dump stub (Phase 6 coredump export)
+    ├── log/                # Log API (below) + LogStore persistent FCB ring (doc/10) + Dump stub
     └── shell/              # ALL shell/test commands under single root `zb` — excluded from prod builds
 ```
 

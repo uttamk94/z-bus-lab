@@ -86,7 +86,7 @@ enabling them (see chapter 08 verification note) compiles cleanly today.
 | `storage/` (Fs part) | `Fs.h/.cpp` | `IFs` | ✅ Implemented: littlefs mount/read/write/rm/info (see above) |
 | `ble/` | `BleLink.h/.cpp` | `ISvc` + `ILink` | Phase 4: GATT service (data/log notify, config) |
 | `wifi/` | `WifiLink.h/.cpp`, `Rest.h/.cpp` | `ISvc` + `ILink`; `fetch(url,…)` | Phase 5: station + HTTPS REST + JSON |
-| `log/` (Dump part) | `Dump.h/.cpp` | — | Phase 6: coredump export helper (capture itself is Zephyr's coredump subsystem + `CONFIG_DEBUG_COREDUMP_SHELL`) |
+| `log/` (Dump part) | `Dump.h/.cpp` | — | Phase 6: coredump export helper (capture itself is Zephyr's coredump subsystem + `CONFIG_DEBUG_COREDUMP_SHELL`). Stub kept intentionally (user decision); not compiled by default (`CONFIG_APP_DUMP=n`) |
 
 Why stubs return errors instead of fake success: a feature accidentally
 wired to a stub must fail loudly (`-ENOSYS` in logs/shell output), never

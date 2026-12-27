@@ -15,6 +15,7 @@ Read in order — each chapter builds on the previous one.
 | [07-stubs-and-shell.md](07-stubs-and-shell.md) | `storage/`, `ble/`, `wifi/`, `log/Dump`, `shell/` |
 | [08-config-build-partitions.md](08-config-build-partitions.md) | CMake/Kconfig/prj.conf pattern, partitions, PSRAM, console choice |
 | [09-architecture-diagrams.md](09-architecture-diagrams.md) | High-level, component/dependency, data-flow and startup diagrams; threading model; memory maps |
+| [10-log-storage.md](10-log-storage.md) | Persistent log ring: FCB backend capture (kernel+app), entry format, shell readback, wear math |
 
 The project-wide plan (requirements, phases, resume point) lives in the
 `z-bus-lab-plan` skill, not here. This folder documents the code as built.

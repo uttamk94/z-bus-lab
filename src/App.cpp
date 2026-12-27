@@ -96,11 +96,19 @@ int App::init()
 		filter_->init();
 		poll_ = std::make_unique<Poll>(bus_, pool_);
 		poll_->init();
+#ifdef CONFIG_APP_LOGSTORE
+		logStore_ = std::make_unique<LogStore>(pool_);
+		int lrc = logStore_->init();
+		Log::i("app", "logstore %s", lrc == 0 ? "ok" : "fail");
+#endif
 #ifdef CONFIG_APP_SHELL
 		Reg::bus = &bus_;
 		Reg::filter = filter_.get();
 		Reg::poll = poll_.get();
 		Reg::pool = &pool_;
+#ifdef CONFIG_APP_LOGSTORE
+		Reg::logStore = logStore_.get();
+#endif
 #endif
 		int left = pool_.left();
 		Log::i("app", "pool %s left=%d", mem != nullptr ? "ok" : "fail", left);
@@ -143,6 +151,12 @@ int App::init()
 int App::start()
 {
 #ifdef CONFIG_APP_FILTER
+#ifdef CONFIG_APP_LOGSTORE
+	if (logStore_->start() != 0) {
+		Log::e("app", "logstore start fail");
+		return -EIO;
+	}
+#endif
 	if (bus_.start() != 0 || filter_->start() != 0 || poll_->start() != 0) {
 		Log::e("app", "pipeline start fail");
 		return -EIO;

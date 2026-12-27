@@ -1,7 +1,10 @@
 # 04 — Universal logging API
 
 Files: `modules/log/include/log/Log.h`, `modules/log/src/Log.cpp`
-(plus `Dump.h/.cpp`, a Phase 6 stub — see chapter 07).
+(plus `Dump.h/.cpp`, a Phase 6 stub kept intentionally — see chapter 07).
+Every message sent through this API (and every kernel/driver log) is
+also persisted to the FCB log ring by the backend in `LogBack.cpp` —
+see chapter 10.
 
 ## The API (the only way app code logs)
 

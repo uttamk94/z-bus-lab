@@ -8,6 +8,7 @@ ISensor *Reg::s160 = nullptr;
 ISensor *Reg::s280 = nullptr;
 ISensor *Reg::smax = nullptr;
 Cfg *Reg::cfg = nullptr;
+LogStore *Reg::logStore = nullptr;
 Nvs *Reg::nvs = nullptr;
 Fs *Reg::fs = nullptr;
 Bus *Reg::bus = nullptr;
