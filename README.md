@@ -52,9 +52,9 @@ factory partition — MCUboot A/B rollback is sufficient; its space is in `log`.
 | `image-0` slot0 | `0x020000` | 3 MiB | Running firmware |
 | `image-1` slot1 | `0x320000` | 3 MiB | OTA target |
 | `image-scratch` | `0x620000` | 64 KiB | MCUboot swap area |
-| `storage` (nvs/settings) | `0x630000` | 256 KiB | Config, Wi-Fi creds, certs, BLE bonding |
-| `littlefs` | `0x670000` | 512 KiB | Files: certificates, bundles |
-| `nv` (database) | `0x6F0000` | 5.5 MiB | Bulk sensor/feature records |
+| `littlefs` | `0x630000` | 512 KiB | Files: certificates, bundles |
+| `nvs` | `0x6B0000` | 256 KiB | Raw kvss NVS owned by `storage/Nvs` (IDs in `interfaces/Ids.h`) |
+| `nv` (database) | `0x6F0000` | 5.5 MiB | Future custom DB (bulk sensor/feature records) |
 | `coredump` | `0xC70000` | 512 KiB | Crash dumps |
 | `log` | `0xCF0000` | 3 MiB | Persistent log ring / blackbox |
 | spare | `0xFF0000` | 64 KiB | Unallocated, flash end |
@@ -72,7 +72,7 @@ z-bus-lab/
     ├── drivers/            # Bmi160 (Zephyr driver wrap), Bmi280 + Max30105 (raw I2C), shell `read` each
     ├── services/           # bus (fan-out), poll (producer/injector), filter (DSP chain host)
     ├── dsp/                # Avg moving-average step (IStep pipeline)
-    ├── storage/            # Nvs (plain Zephyr NVS, storage partition) + Fs (littlefs); nv reserved for custom DB
+    ├── storage/            # Nvs (raw kvss, own nvs partition) + Cfg (bound to NVS ids) + Fs (littlefs); nv reserved for custom DB
     ├── ble/                # BleLink stub (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
     ├── log/                # Log API (below) + Dump stub (Phase 6 coredump export)

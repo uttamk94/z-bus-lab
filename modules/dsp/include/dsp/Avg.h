@@ -15,6 +15,9 @@ public:
 	/** @brief Average payload in place. */
 	bool run(Frame &f, Pool &pool) override;
 
+	/** @brief Set window (resets state). */
+	void setWin(int win);
+
 private:
 	int win_;
 	int head_ = 0;

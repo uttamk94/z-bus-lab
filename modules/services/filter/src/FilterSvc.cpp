@@ -15,17 +15,27 @@
 
 namespace zb {
 
-FilterSvc::FilterSvc(MsgQ<Frame> &in, MsgQ<Frame> &out, Pool &pool)
-	: in_(in), out_(out), pool_(pool)
+FilterSvc::FilterSvc(MsgQ<Frame> &in, MsgQ<Frame> &out, Pool &pool, int win)
+	: in_(in), out_(out), pool_(pool), win_(win)
 {
 }
 
 int FilterSvc::init()
 {
 #ifdef CONFIG_APP_DSP
-	steps_.push_back(std::make_unique<Avg>(CONFIG_APP_FILTER_WIN));
+	steps_.push_back(std::make_unique<Avg>(win_));
 #endif
 	return 0;
+}
+
+void FilterSvc::setWin(int win)
+{
+	win_ = win;
+#ifdef CONFIG_APP_DSP
+	if (!steps_.empty()) {
+		static_cast<Avg *>(steps_[0].get())->setWin(win);
+	}
+#endif
 }
 
 int FilterSvc::start()

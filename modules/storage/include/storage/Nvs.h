@@ -10,7 +10,7 @@
 
 namespace zb {
 
-/** @brief Plain Zephyr NVS on storage partition. */
+/** @brief Raw kvss NVS on the dedicated nvs partition. */
 class Nvs {
 public:
 	/** @brief Mount NVS instance. */

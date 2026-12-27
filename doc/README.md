@@ -51,7 +51,7 @@ native USB port was abandoned).
 
 | Area | Code | Verified on hardware |
 |---|---|---|
-| Phase 0 skeleton (App, platform, logging, shell) | Done | ✅ boot, logs, shell, self-test |
+| Phase 0 skeleton (App, platform, logging, shell) | Done | ✅ boot, logs, shell (self-test retained only as fallback path) |
 | Phase 1 drivers (BMI160/BMI280/MAX30105) | Done | ⚠️ graceful `-ENODEV` only — BMI280 wiring not yet ACKing (loose wiring suspected) |
 | Phase 2 pipeline (Pool/Bus/Poll/Filter/Avg) | Done | ✅ `poll inject` → raw+filtered logs, stats counters |
 | Phase 3 storage — plain NVS + littlefs | Done (step 1) | ✅ NVS put/get persists across reboot; littlefs write/read/ls + Zephyr `fs` shell verified |

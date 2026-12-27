@@ -49,12 +49,13 @@ Stock board config partitions only the first 4 MiB of an 8 MiB declared
 flash; the overlay deletes all stock partition nodes
 (`/delete-node/ &label;`) and defines the agreed 16 MiB map
 (match the table in the top-level README — mcuboot 128 KiB, two 3 MiB
-app slots for MCUboot A/B OTA, 64 KiB scratch, 256 KiB settings NVS,
-512 KiB littlefs, 5.5 MiB NV database, 512 KiB coredump, 3 MiB log ring,
-64 KiB spare; no factory partition). `flash0` reg is raised to 16 MiB
-(the detected physical size). The `storage`/`coredump`/`image-*` labels
-are the ones Zephyr subsystems look up by name; `littlefs`/`nv`/`log`
-labels are for our Phase 3+ code via `FIXED_PARTITION_ID`.
+app slots for MCUboot A/B OTA, 64 KiB scratch, 512 KiB littlefs,
+256 KiB raw NVS, 5.5 MiB NV database, 512 KiB coredump, 3 MiB log ring,
+64 KiB spare; no factory partition, no settings partition).
+`flash0` reg is raised to 16 MiB (the detected physical size). The
+`coredump`/`image-*` labels are the ones Zephyr subsystems look up by
+name; `littlefs`/`nvs`/`nv`/`log` labels are for our Phase 3+ code via
+`FIXED_PARTITION_ID`.
 
 ## PSRAM
 

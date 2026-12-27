@@ -11,6 +11,9 @@ namespace zb {
 /** @brief Sensor subcommand handler. */
 int cmdSensor(const struct shell *sh, size_t argc, char **argv);
 
+/** @brief CFG subcommand handler. */
+int cmdCfg(const struct shell *sh, size_t argc, char **argv);
+
 /** @brief NVS subcommand handler. */
 int cmdNvs(const struct shell *sh, size_t argc, char **argv);
 

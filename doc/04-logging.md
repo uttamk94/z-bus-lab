@@ -67,7 +67,7 @@ short names.
 ## Runtime control
 
 - `Log::set(Lv)` / `Log::get()` — C++ API (atomic-backed `min_`).
-- Shell: `app log v|d|i|w|e|c|f` sets the same filter and emits a verbose
+- Shell: `zb log v|d|i|w|e|c|f` sets the same filter and emits a verbose
   test line, so level changes are immediately visible (chapter 07).
 
 ## Trade-offs (accepted deliberately)
@@ -82,3 +82,22 @@ short names.
 - Per-tag statistics/rate-limiting was analyzed and **rejected for now**
   (cost > benefit at current scale; the central `send()` choke point
   makes it a ~30-line addition later if a flooding tag ever appears).
+
+## Rule: never execute logic inside a log call's arguments
+
+Log calls must contain only plain values (locals, literals, simple field
+reads). Any call with side effects — `init()`, `mount()`, apply/submit
+operations — must run in its own statement *before* the log line:
+
+```cpp
+int rc = cfg_->init();                                  // correct
+Log::i("app", "cfg %s", rc == 0 ? "ok" : "fail");       // log result only
+
+// WRONG (was in App.cpp, found in review):
+Log::i("app", "cfg %s", cfg_->init() == 0 ? "ok" : "fail");
+```
+
+Why: logging can be filtered or compiled out (runtime level, or a future
+macro-based Log API); if arguments are elided, embedded side effects
+silently never run and business logic breaks. Our current template API
+always evaluates arguments, but no code may rely on that.

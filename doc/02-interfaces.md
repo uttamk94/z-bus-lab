@@ -62,7 +62,7 @@ are bypassed in queues. So refcounting is manual, mirroring Zephyr's own
 |---|---|---|
 | `ISvc.h` | `init()` / `start()` / `stop()` | Uniform lifecycle for Bus/Poll/FilterSvc/links — `App` starts everything the same way |
 | `ISensor.h` | `read(Sample&)` / `name()` | One method drivers must implement; `Poll` adapts it to frames |
-| `IStore.h` | `put/get/del(key, …)` | Storage contract (Phase 3 `NvDb` will implement) |
+| `IStore.h` | `put/get/del(key, …)` | Storage contract (future custom DB on `nv` will implement; current `Nvs` uses numeric IDs) |
 | `IFs.h` | `read(path,…)` / `write(path,…)` | File contract (Phase 3 `Fs` over littlefs) |
 | `ILink.h` | `up()` / `send(bytes)` | Common shape for BLE/Wi-Fi transports (Phase 4/5) |
 | `IStep.h` | `run(Frame&, Pool&) -> bool` | DSP pipeline step; `false` = no output yet (windowed steps buffer internally) |
