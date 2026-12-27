@@ -14,6 +14,7 @@ static void usage(const struct shell *sh)
 	shell_print(sh, "  zb ping");
 	shell_print(sh, "  zb ver");
 	shell_print(sh, "  zb log <v|d|i|w|e|c|f>");
+	shell_print(sh, "  zb log <stats|dump|clear> [n]");
 	shell_print(sh, "  zb sensor <bmi160|bmi280|max30105> read");
 	shell_print(sh, "  zb cfg <get|set> [key] [val]");
 	shell_print(sh, "  zb nvs <put|get|del|stats> [id] [val]");
@@ -33,6 +34,10 @@ static int cmdZb(const struct shell *sh, size_t argc, char **argv)
 		shell_print(sh, "pong");
 	} else if (strcmp(argv[1], "ver") == 0) {
 		shell_print(sh, "z-bus-lab %s", CONFIG_BOARD);
+	} else if (strcmp(argv[1], "log") == 0 && argc >= 3 &&
+		   (strcmp(argv[2], "stats") == 0 || strcmp(argv[2], "dump") == 0 ||
+		    strcmp(argv[2], "clear") == 0)) {
+		return zb::cmdLog(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "log") == 0 && argc >= 3) {
 		zb::Lv lv = zb::Log::get();
 		switch (argv[2][0]) {

@@ -10,6 +10,7 @@ if(CONFIG_APP_SHELL)
 		src/CfgShell.cpp
 		src/NvsShell.cpp
 		src/FsShell.cpp
+		src/LogShell.cpp
 		src/PipeShell.cpp
 	)
 endif()

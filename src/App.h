@@ -33,6 +33,10 @@
 #include <services/Poll.h>
 #endif
 
+#ifdef CONFIG_APP_LOGSTORE
+#include <log/LogStore.h>
+#endif
+
 namespace zb {
 
 /** @brief App orchestrator and composition root. */
@@ -59,6 +63,9 @@ private:
 	MsgQ<Frame> filtOut_{16};
 	std::unique_ptr<FilterSvc> filter_;
 	std::unique_ptr<Poll> poll_;
+#ifdef CONFIG_APP_LOGSTORE
+	std::unique_ptr<LogStore> logStore_;
+#endif
 	Thread cons_;
 	std::atomic<bool> runCons_{false};
 	void *poolMem_ = nullptr;
