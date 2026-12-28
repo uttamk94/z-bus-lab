@@ -108,9 +108,17 @@ builds (`CONFIG_APP_SHELL=n`, `CONFIG_SHELL=n`) therefore contain none
 of it — measured saving 11,008 B flash (636,004 → 624,996 B) and zero
 test strings (`poll inject`, usage texts) in the ELF.
 
+**Class-based handlers:** each area is a class declared in
+`shell/Cmd.h` (`SensorCmd`, `CfgCmd`, `LogCmd`, `NvsCmd`, `FsCmd`,
+`BusCmd`, `PollCmd`, `FilterCmd`) with a static `run()` entry matching
+Zephyr's handler signature; the `ZbRoot` class in `Shell.cpp` owns the
+root registration/dispatch. Only `SensorCmd` is stateful — a single
+static instance owns the HC04 watch thread (`on_`/`sh_`/`thr_`
+members); the rest are stateless.
+
 **One root command:** every app command lives under the single `zb`
 command (`SHELL_CMD_REGISTER(zb, …)` in `Shell.cpp`, dispatching to the
-per-area handlers declared in `shell/Cmd.h`). Zephyr's built-in commands
+per-area handler classes declared in `shell/Cmd.h`). Zephyr's built-in commands
 (`i2c`, `gpio`, `log`, `kernel`, …) stay top-level, so project commands
 are instantly distinguishable (`app ping` → `command not found`):
 
@@ -133,4 +141,20 @@ Verified interactively over UART (shell build): `zb` prints usage,
 `zb sensor hc04 watch` prints a distance sample every 5 s from a
 background thread (sleep in 100 ms slices so `zb sensor hc04 stop`
 responds promptly and joins the thread); user confirmed it working,
-including watch→stop→watch restart.
+including watch→stop→watch restart. Exiting watch: just type
+`zb sensor hc04 stop` + Enter at any time (works even mid-line while
+prints are flowing). Ctrl+C does **not** stop it — on device Zephyr
+shell treats ^C as "cancel current input line" only, and on the host
+^C can SIGINT-terminate `idf_monitor` itself (the monitor's own exit
+key is Ctrl+]). Verified: partial typing across a watch print still
+executes `stop` correctly.
+
+**Interactive-mode rules** (learned from the `hc04 watch` Ctrl+C
+incident, reproduced on hardware: ^C killed the host monitor before a
+typed `stop` line arrived): repeating modes run on a background thread
+with a stop flag, short sleep slices, and `join()` on stop; every such
+mode needs its own stop subcommand — never rely on Ctrl+C (device:
+line-cancel only; host: can terminate the monitor). Worker-thread
+`shell_print` may visually garble prompt/echo but the device input
+buffer stays intact. Loops print successes only; failed iterations are
+skipped silently (driver/Log already report the error).

@@ -8,7 +8,15 @@
 #include <zephyr/autoconf.h>
 #include <zephyr/shell/shell.h>
 
-static void usage(const struct shell *sh)
+class ZbRoot final {
+public:
+	static int run(const struct shell *sh, size_t argc, char **argv);
+
+private:
+	static void usage(const struct shell *sh);
+};
+
+void ZbRoot::usage(const struct shell *sh)
 {
 	shell_print(sh, "usage: zb <ping|ver|log|sensor|cfg|nvs|fs|bus|poll|filter> ...");
 	shell_print(sh, "  zb ping");
@@ -25,7 +33,7 @@ static void usage(const struct shell *sh)
 	shell_print(sh, "  zb filter stats");
 }
 
-static int cmdZb(const struct shell *sh, size_t argc, char **argv)
+int ZbRoot::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2) {
 		usage(sh);
@@ -38,7 +46,7 @@ static int cmdZb(const struct shell *sh, size_t argc, char **argv)
 	} else if (strcmp(argv[1], "log") == 0 && argc >= 3 &&
 		   (strcmp(argv[2], "stats") == 0 || strcmp(argv[2], "dump") == 0 ||
 		    strcmp(argv[2], "clear") == 0)) {
-		return zb::cmdLog(sh, argc - 1, argv + 1);
+		return zb::LogCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "log") == 0 && argc >= 3) {
 		zb::Lv lv = zb::Log::get();
 		switch (argv[2][0]) {
@@ -55,23 +63,23 @@ static int cmdZb(const struct shell *sh, size_t argc, char **argv)
 		shell_print(sh, "log level set");
 		zb::Log::v("shell", "verbose on");
 	} else if (strcmp(argv[1], "sensor") == 0) {
-		return zb::cmdSensor(sh, argc - 1, argv + 1);
+		return zb::SensorCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "cfg") == 0) {
-		return zb::cmdCfg(sh, argc - 1, argv + 1);
+		return zb::CfgCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "nvs") == 0) {
-		return zb::cmdNvs(sh, argc - 1, argv + 1);
+		return zb::NvsCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "fs") == 0) {
-		return zb::cmdFs(sh, argc - 1, argv + 1);
+		return zb::FsCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "bus") == 0) {
-		return zb::cmdBus(sh, argc - 1, argv + 1);
+		return zb::BusCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "poll") == 0) {
-		return zb::cmdPoll(sh, argc - 1, argv + 1);
+		return zb::PollCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "filter") == 0) {
-		return zb::cmdFilter(sh, argc - 1, argv + 1);
+		return zb::FilterCmd::run(sh, argc - 1, argv + 1);
 	} else {
 		usage(sh);
 	}
 	return 0;
 }
 
-SHELL_CMD_REGISTER(zb, NULL, "z-bus-lab commands", cmdZb);
+SHELL_CMD_REGISTER(zb, NULL, "z-bus-lab commands", ZbRoot::run);

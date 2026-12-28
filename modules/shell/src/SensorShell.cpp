@@ -13,103 +13,15 @@
 #include <shell/Reg.h>
 
 namespace zb {
-namespace {
 
-int readImu(const struct shell *sh, ISensor *s)
+SensorCmd SensorCmd::inst_;
+
+int SensorCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
-	Sample out{};
-	int rc = s != nullptr ? s->read(out) : -ENODEV;
-
-	if (rc != 0) {
-		shell_error(sh, "read fail %d", rc);
-		return 0;
-	}
-	shell_print(sh, "acc %.3f %.3f %.3f gyr %.3f %.3f %.3f temp %.2f",
-		    static_cast<double>(out.v[0]), static_cast<double>(out.v[1]),
-		    static_cast<double>(out.v[2]), static_cast<double>(out.v[3]),
-		    static_cast<double>(out.v[4]), static_cast<double>(out.v[5]),
-		    static_cast<double>(out.v[6]));
-	return 0;
+	return inst_.exec(sh, argc, argv);
 }
 
-int readMax(const struct shell *sh, ISensor *s)
-{
-	Sample out{};
-	int rc = s != nullptr ? s->read(out) : -ENODEV;
-
-	if (rc != 0) {
-		shell_error(sh, "read fail %d", rc);
-		return 0;
-	}
-	shell_print(sh, "ir %.0f red %.0f grn %.0f", static_cast<double>(out.v[0]),
-		    static_cast<double>(out.v[1]), static_cast<double>(out.v[2]));
-	return 0;
-}
-
-int readDist(const struct shell *sh, ISensor *s)
-{
-	Sample out{};
-	int rc = s != nullptr ? s->read(out) : -ENODEV;
-
-	if (rc != 0) {
-		shell_error(sh, "read fail %d", rc);
-		return 0;
-	}
-	shell_print(sh, "dist %.3f m", static_cast<double>(out.v[0]));
-	return 0;
-}
-
-bool watchRun_ = false;
-const struct shell *watchSh_ = nullptr;
-Thread watchThr_;
-
-void watchLoop(void *)
-{
-	while (watchRun_) {
-		(void)readDist(watchSh_, Reg::s04);
-		for (int i = 0; i < 50 && watchRun_; i++) {
-			k_msleep(100);
-		}
-	}
-}
-
-int watch(const struct shell *sh)
-{
-	if (watchRun_) {
-		shell_print(sh, "hc04 watch already running");
-		return 0;
-	}
-	if (Reg::s04 == nullptr) {
-		shell_error(sh, "hc04 not registered");
-		return 0;
-	}
-	watchSh_ = sh;
-	watchRun_ = true;
-	int rc = watchThr_.start(watchLoop, nullptr, 2048, 7, "hcwatch");
-	if (rc != 0) {
-		watchRun_ = false;
-		shell_error(sh, "watch start fail %d", rc);
-		return 0;
-	}
-	shell_print(sh, "hc04 watching every 5s (zb sensor hc04 stop)");
-	return 0;
-}
-
-int watchStop(const struct shell *sh)
-{
-	if (!watchRun_) {
-		shell_print(sh, "hc04 watch not running");
-		return 0;
-	}
-	watchRun_ = false;
-	watchThr_.join();
-	shell_print(sh, "hc04 watch stopped");
-	return 0;
-}
-
-} // namespace
-
-int cmdSensor(const struct shell *sh, size_t argc, char **argv)
+int SensorCmd::exec(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 3) {
 		shell_print(sh, "usage: zb sensor <bmi160|bmi280|max30105|hc04> <read|watch|stop>");
@@ -138,6 +50,102 @@ int cmdSensor(const struct shell *sh, size_t argc, char **argv)
 		return readDist(sh, Reg::s04);
 	}
 	shell_print(sh, "usage: zb sensor <bmi160|bmi280|max30105|hc04> read");
+	return 0;
+}
+
+int SensorCmd::readImu(const struct shell *sh, ISensor *s)
+{
+	Sample out{};
+	int rc = s != nullptr ? s->read(out) : -ENODEV;
+
+	if (rc != 0) {
+		shell_error(sh, "read fail %d", rc);
+		return 0;
+	}
+	shell_print(sh, "acc %.3f %.3f %.3f gyr %.3f %.3f %.3f temp %.2f",
+		    static_cast<double>(out.v[0]), static_cast<double>(out.v[1]),
+		    static_cast<double>(out.v[2]), static_cast<double>(out.v[3]),
+		    static_cast<double>(out.v[4]), static_cast<double>(out.v[5]),
+		    static_cast<double>(out.v[6]));
+	return 0;
+}
+
+int SensorCmd::readMax(const struct shell *sh, ISensor *s)
+{
+	Sample out{};
+	int rc = s != nullptr ? s->read(out) : -ENODEV;
+
+	if (rc != 0) {
+		shell_error(sh, "read fail %d", rc);
+		return 0;
+	}
+	shell_print(sh, "ir %.0f red %.0f grn %.0f", static_cast<double>(out.v[0]),
+		    static_cast<double>(out.v[1]), static_cast<double>(out.v[2]));
+	return 0;
+}
+
+int SensorCmd::readDist(const struct shell *sh, ISensor *s)
+{
+	Sample out{};
+	int rc = s != nullptr ? s->read(out) : -ENODEV;
+
+	if (rc != 0) {
+		shell_error(sh, "read fail %d", rc);
+		return 0;
+	}
+	shell_print(sh, "dist %.3f m", static_cast<double>(out.v[0]));
+	return 0;
+}
+
+void SensorCmd::loop()
+{
+	while (on_) {
+		Sample out{};
+		if (Reg::s04 != nullptr && Reg::s04->read(out) == 0) {
+			shell_print(sh_, "dist %.3f m", static_cast<double>(out.v[0]));
+		}
+		for (int i = 0; i < 50 && on_; i++) {
+			k_msleep(100);
+		}
+	}
+}
+
+void SensorCmd::loopFn(void *arg)
+{
+	static_cast<SensorCmd *>(arg)->loop();
+}
+
+int SensorCmd::watch(const struct shell *sh)
+{
+	if (on_) {
+		shell_print(sh, "hc04 watch already running");
+		return 0;
+	}
+	if (Reg::s04 == nullptr) {
+		shell_error(sh, "hc04 not registered");
+		return 0;
+	}
+	sh_ = sh;
+	on_ = true;
+	int rc = thr_.start(loopFn, this, 2048, 7, "hcwatch");
+	if (rc != 0) {
+		on_ = false;
+		shell_error(sh, "watch start fail %d", rc);
+		return 0;
+	}
+	shell_print(sh, "hc04 watching every 5s (stop: zb sensor hc04 stop; Ctrl+C does not stop it)");
+	return 0;
+}
+
+int SensorCmd::watchStop(const struct shell *sh)
+{
+	if (!on_) {
+		shell_print(sh, "hc04 watch not running");
+		return 0;
+	}
+	on_ = false;
+	thr_.join();
+	shell_print(sh, "hc04 watch stopped");
 	return 0;
 }
 

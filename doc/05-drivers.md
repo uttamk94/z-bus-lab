@@ -73,7 +73,9 @@ ESP32-S3 pins are not 5 V tolerant). Measurement cycle should stay
 enforce this). Shell: `zb sensor hc04 read` for one sample, or
 `zb sensor hc04 watch` for a background thread printing a sample every
 5 s (`zb sensor hc04 stop` joins it; shell stays responsive meanwhile,
-and watch can be restarted after stop). Verified on hardware: driver inits
+and watch can be restarted after stop; Ctrl+C does not stop watch —
+see doc/07). Failed reads during watch are skipped silently (the
+driver logs echo timeouts itself). Verified on hardware: driver inits
 (`hc04 ok`); with no object in range the module's ~38 ms timeout pulse
 reads back as a bogus ~5.8 m, and with an object held in front reads
 were stable at 0.049–0.053 m over three samples (±3 mm repeatability).

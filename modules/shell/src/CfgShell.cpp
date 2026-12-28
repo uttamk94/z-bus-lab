@@ -14,18 +14,15 @@
 #include <storage/Nvs.h>
 
 namespace zb {
-namespace {
 
-const char *lvlName(int v)
+const char *CfgCmd::lvlName(int v)
 {
 	static const char names[] = "vdiwecf";
 
 	return v >= 0 && v <= 6 ? &names[v] : "?";
 }
 
-} // namespace
-
-int cmdCfg(const struct shell *sh, size_t argc, char **argv)
+int CfgCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || Reg::cfg == nullptr || Reg::nvs == nullptr) {
 		shell_print(sh, "usage: zb cfg <get|set> [key] [val]");

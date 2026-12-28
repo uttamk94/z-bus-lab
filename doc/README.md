@@ -29,6 +29,13 @@ The project-wide plan (requirements, phases, resume point) lives in the
   lines, smaller symbol/RTTI strings). Zephyr/third-party names exempt.
 - Modules depend only on `interfaces/` + `platform/` public headers —
   never on another module's `.cpp` or private headers.
+- Shell handlers are **classes, not free functions** (one per area in
+  `shell/Cmd.h`, `ZbRoot` for the `zb` root); all shell/test code lives
+  in `modules/shell/` only.
+- Interactive/background shell modes (e.g. `hc04 watch`) must be
+  stoppable from the shell itself via a stop subcommand — never rely on
+  Ctrl+C (device: cancels input line only; host: can kill the monitor,
+  whose exit key is Ctrl+]). See chapter 07.
 - Documentation ships with code: every module implementation/change updates
   the matching chapter in this folder, the top-level README status/structure
   lines, and the project skill — in the same change, never afterwards.
