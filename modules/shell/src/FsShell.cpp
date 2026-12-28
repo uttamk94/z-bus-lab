@@ -11,9 +11,8 @@
 #include <storage/Fs.h>
 
 namespace zb {
-namespace {
 
-void joinPath(char *out, size_t outLen, const char *name)
+void FsCmd::joinPath(char *out, size_t outLen, const char *name)
 {
 	if (name[0] == '/') {
 		strncpy(out, name, outLen - 1);
@@ -23,7 +22,7 @@ void joinPath(char *out, size_t outLen, const char *name)
 	snprintf(out, outLen, "/lfs/%s", name);
 }
 
-int cmdLs(const struct shell *sh)
+int FsCmd::ls(const struct shell *sh)
 {
 	struct fs_dir_t dir {};
 	int rc = fs_opendir(&dir, "/lfs");
@@ -39,9 +38,7 @@ int cmdLs(const struct shell *sh)
 	return 0;
 }
 
-} // namespace
-
-int cmdFs(const struct shell *sh, size_t argc, char **argv)
+int FsCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || Reg::fs == nullptr) {
 		shell_print(sh, "usage: zb fs <write|read|rm|ls|info> [name] [val]");
@@ -56,7 +53,7 @@ int cmdFs(const struct shell *sh, size_t argc, char **argv)
 		return 0;
 	}
 	if (strcmp(argv[1], "ls") == 0) {
-		return cmdLs(sh);
+		return ls(sh);
 	}
 	if (argc < 3) {
 		shell_print(sh, "usage: zb fs <write|read|rm> <name> [val]");

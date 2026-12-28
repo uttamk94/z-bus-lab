@@ -11,7 +11,7 @@
 
 namespace zb {
 
-int cmdNvs(const struct shell *sh, size_t argc, char **argv)
+int NvsCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || Reg::nvs == nullptr) {
 		shell_print(sh, "usage: zb nvs <put|get|del|stats> [id] [val]");

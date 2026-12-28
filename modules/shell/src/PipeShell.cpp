@@ -13,11 +13,10 @@
 #include <shell/Reg.h>
 
 namespace zb {
-namespace {
 
-uint32_t seq_;
+uint32_t PollCmd::seq_ = 0;
 
-bool inject(int cnt)
+bool PollCmd::inject(int cnt)
 {
 	if (Reg::bus == nullptr || Reg::pool == nullptr) {
 		return false;
@@ -42,9 +41,7 @@ bool inject(int cnt)
 	return true;
 }
 
-} // namespace
-
-int cmdBus(const struct shell *sh, size_t argc, char **argv)
+int BusCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || strcmp(argv[1], "stats") != 0 || Reg::bus == nullptr) {
 		shell_print(sh, "usage: bus stats");
@@ -59,7 +56,7 @@ int cmdBus(const struct shell *sh, size_t argc, char **argv)
 	return 0;
 }
 
-int cmdPoll(const struct shell *sh, size_t argc, char **argv)
+int PollCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || strcmp(argv[1], "inject") != 0) {
 		shell_print(sh, "usage: poll inject");
@@ -69,7 +66,7 @@ int cmdPoll(const struct shell *sh, size_t argc, char **argv)
 	return 0;
 }
 
-int cmdFilter(const struct shell *sh, size_t argc, char **argv)
+int FilterCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || strcmp(argv[1], "stats") != 0 || Reg::filter == nullptr) {
 		shell_print(sh, "usage: filter stats");

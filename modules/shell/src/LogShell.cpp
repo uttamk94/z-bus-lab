@@ -10,9 +10,8 @@
 #include <shell/Reg.h>
 
 namespace zb {
-namespace {
 
-void printEnt(const Ent &ent, const char *text, size_t len, void *arg)
+void LogCmd::printEnt(const Ent &ent, const char *text, size_t len, void *arg)
 {
 	auto *sh = static_cast<const struct shell *>(arg);
 	size_t n = len;
@@ -23,9 +22,7 @@ void printEnt(const Ent &ent, const char *text, size_t len, void *arg)
 	shell_print(sh, "[%u] %.*s", ent.seq, static_cast<int>(n), text);
 }
 
-} // namespace
-
-int cmdLog(const struct shell *sh, size_t argc, char **argv)
+int LogCmd::run(const struct shell *sh, size_t argc, char **argv)
 {
 	if (argc < 2 || Reg::logStore == nullptr) {
 		shell_print(sh, "usage: zb log <stats|dump|clear> [n]");

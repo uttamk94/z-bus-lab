@@ -17,7 +17,10 @@ build command
 Use the board's **UART** USB-C port (CH340 bridge, `/dev/ttyUSB0`) for
 flash + monitor: console/shell are on UART0, and the bridge chip works
 regardless of application state (see flash partition section for why the
-native USB port was abandoned).
+native USB port was abandoned). In the monitor: **Ctrl+]** exits
+`idf_monitor`; Ctrl+C does not stop background shell modes (e.g.
+`zb sensor hc04 watch` — stop it by typing `zb sensor hc04 stop`) and
+may terminate the monitor itself.
 
 memory mapping report generation
 
@@ -76,7 +79,7 @@ z-bus-lab/
     ├── ble/                # BleLink stub (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
     ├── log/                # Log API (below) + LogStore persistent FCB ring (doc/10) + Dump stub
-    └── shell/              # ALL shell/test commands under single root `zb` — excluded from prod builds
+    └── shell/              # ALL shell/test commands (handler classes) under single root `zb` — excluded from prod builds
 ```
 
 Diagrams (high-level architecture, dependency graph, data flow, threading,
