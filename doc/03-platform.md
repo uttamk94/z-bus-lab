@@ -14,7 +14,9 @@ int start(Fn fn, void *arg, uint32_t stackSize, int prio, const char *name = "zb
 int join();
 ```
 
-- `start()` allocates the stack with `new (std::nothrow) k_thread_stack_t[]`
+- `start()` frees any previous stack first (safe once the old thread is
+  joined — enables stop/start cycles without leaking), then allocates the
+  stack with `new (std::nothrow) k_thread_stack_t[]`
   (element count via `K_THREAD_STACK_LEN(bytes)`), then `k_thread_create`
   with a static trampoline (`entry`) that recovers `this` and calls
   `fn_(arg_)`. The thread name is set via `k_thread_name_set` — that's

@@ -22,6 +22,7 @@ void Thread::entry(void *p1, void *, void *)
 
 int Thread::start(Fn fn, void *arg, uint32_t stackSize, int prio, const char *name)
 {
+	delete[] stack_;
 	stack_ = new (std::nothrow) k_thread_stack_t[K_THREAD_STACK_LEN(stackSize)];
 	if (stack_ == nullptr) {
 		return -ENOMEM;

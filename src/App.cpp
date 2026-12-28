@@ -53,6 +53,15 @@ int App::init()
 {
 	Log::i("app", "init");
 
+#ifdef CONFIG_APP_HC04
+	hc04_ = std::make_unique<Hc04>(DEVICE_DT_GET(DT_NODELABEL(hc04)));
+	bool ok04 = hc04_->ok();
+	Log::i("app", "hc04 %s", ok04 ? "ok" : "not ready");
+#ifdef CONFIG_APP_SHELL
+	Reg::s04 = hc04_.get();
+#endif
+#endif
+
 #ifdef CONFIG_APP_STORAGE
 	nvs_ = std::make_unique<Nvs>();
 	int krc = nvs_->init();

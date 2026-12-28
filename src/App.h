@@ -19,6 +19,10 @@
 #include <drivers/Max30105.h>
 #endif
 
+#ifdef CONFIG_APP_HC04
+#include <drivers/Hc04.h>
+#endif
+
 #ifdef CONFIG_APP_STORAGE
 #include <storage/Cfg.h>
 #include <storage/Fs.h>
@@ -84,6 +88,10 @@ private:
 #ifdef CONFIG_APP_MAX30105
 	std::unique_ptr<I2c> bus01_;
 	std::unique_ptr<Max30105> max30105_;
+#endif
+
+#ifdef CONFIG_APP_HC04
+	std::unique_ptr<Hc04> hc04_;
 #endif
 
 #ifdef CONFIG_APP_STORAGE

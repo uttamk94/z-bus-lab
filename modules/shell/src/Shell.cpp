@@ -15,7 +15,8 @@ static void usage(const struct shell *sh)
 	shell_print(sh, "  zb ver");
 	shell_print(sh, "  zb log <v|d|i|w|e|c|f>");
 	shell_print(sh, "  zb log <stats|dump|clear> [n]");
-	shell_print(sh, "  zb sensor <bmi160|bmi280|max30105> read");
+	shell_print(sh, "  zb sensor <bmi160|bmi280|max30105|hc04> read");
+	shell_print(sh, "  zb sensor hc04 <watch|stop>");
 	shell_print(sh, "  zb cfg <get|set> [key] [val]");
 	shell_print(sh, "  zb nvs <put|get|del|stats> [id] [val]");
 	shell_print(sh, "  zb fs <write|read|rm|ls|info> [name] [val]");

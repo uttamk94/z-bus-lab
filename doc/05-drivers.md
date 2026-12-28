@@ -58,6 +58,30 @@ masks 18-bit values → `v[0..2]` = IR/red/green raw counts.
 HR/SpO2 estimation is deliberately **not** in the driver — it's a Phase 2+
 DSP step (see chapter 06).
 
+## `Hc04` — HC-SR04 ultrasonic distance (Zephyr driver wrap)
+
+Not a bus device: two GPIOs, no I²C/SPI. Protocol: pulse Trig high
+≥10 µs → module emits an 8-cycle 40 kHz burst → Echo goes high for the
+sound round-trip time (`distance = width × ~340 m/s ÷ 2`; Zephyr driver
+uses 171 mm/ms and a 10 ms echo timeout, capping range ≈1.7 m).
+Wrapper `Hc04` (like `Bmi160`) calls `sensor_sample_fetch` +
+`SENSOR_CHAN_DISTANCE` → `Sample{id=4, n=1, v[0]=distance m}`.
+Wiring (5 V module variant): VCC→5V pin, GND→GND, Trig→GPIO4,
+Echo→GPIO5 **through a 1 kΩ/2 kΩ divider to GND** (Echo is 5 V logic;
+ESP32-S3 pins are not 5 V tolerant). Measurement cycle should stay
+≥60 ms between triggers (datasheet guidance; the Poll scheduler will
+enforce this). Shell: `zb sensor hc04 read` for one sample, or
+`zb sensor hc04 watch` for a background thread printing a sample every
+5 s (`zb sensor hc04 stop` joins it; shell stays responsive meanwhile,
+and watch can be restarted after stop). Verified on hardware: driver inits
+(`hc04 ok`); with no object in range the module's ~38 ms timeout pulse
+reads back as a bogus ~5.8 m, and with an object held in front reads
+were stable at 0.049–0.053 m over three samples (±3 mm repeatability).
+The hand distance was confirmed by the user as within 7 cm, matching
+the readings — ranging verified end-to-end. The 5 s `watch` mode was
+also hardware-tested (repeated samples, clean stop, restart) and
+confirmed working by the user.
+
 ## Bring-up status (honest state)
 
 As of writing: BMI280 is wired (3V3/GND/CS→3V3, SDA→GPIO1, SCL→GPIO2)
