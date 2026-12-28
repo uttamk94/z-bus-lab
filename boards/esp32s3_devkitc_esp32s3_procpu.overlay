@@ -10,6 +10,14 @@
 		zephyr,console = &uart0;
 		zephyr,shell-uart = &uart0;
 	};
+
+	/* HC-SR04 ultrasonic: Trig=GPIO4, Echo=GPIO5 via 1k/2k divider
+	 * (Echo is 5V logic, ESP32-S3 pins are not 5V tolerant). */
+	hc04: hc04 {
+		compatible = "hc-sr04";
+		trigger-gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
+		echo-gpios = <&gpio0 5 GPIO_ACTIVE_HIGH>;
+	};
 };
 
 /* Embedded octal PSRAM (8 MiB, detected on this module) for frame pool. */

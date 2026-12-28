@@ -14,6 +14,13 @@ config APP_BMI280
 	help
 	  Raw I2C BMI280 accel/gyro/temp driver (no upstream driver).
 
+config APP_HC04
+	bool "HC-SR04 distance sensor driver"
+	default n
+	select HC_SR04
+	help
+	  Wraps the Zephyr HC-SR04 sensor driver behind ISensor.
+
 config APP_MAX30105
 	bool "MAX30105 pulse sensor driver (raw I2C)"
 	default n

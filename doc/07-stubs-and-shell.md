@@ -102,7 +102,7 @@ Product `.cpp` files contain **no** shell code: no `shell/shell.h`
 includes, no `SHELL_CMD_REGISTER`, no file-static `self_` pointers for
 handlers. Every handler is in `modules/shell/src/`, compiled only under
 `CONFIG_APP_SHELL`, and reaches instances through the registry in
-`shell/Reg.h` (`Reg::s160/s280/smax/nvs/bus/filter/poll/pool`), which
+`shell/Reg.h` (`Reg::s160/s280/smax/s04/nvs/bus/filter/poll/pool`), which
 `App` populates at init under `#ifdef CONFIG_APP_SHELL`. Production
 builds (`CONFIG_APP_SHELL=n`, `CONFIG_SHELL=n`) therefore contain none
 of it — measured saving 11,008 B flash (636,004 → 624,996 B) and zero
@@ -118,7 +118,8 @@ are instantly distinguishable (`app ping` → `command not found`):
 zb ping
 zb ver
 zb log <v|d|i|w|e|c|f>                                  (Shell.cpp)
-zb sensor <bmi160|bmi280|max30105> read               (SensorShell.cpp)
+zb sensor <bmi160|bmi280|max30105|hc04> read           (SensorShell.cpp)
+zb sensor hc04 <watch|stop>                           (SensorShell.cpp)
 zb cfg <get|set> [filter/win|log/lvl] [val]           (CfgShell.cpp)
 zb nvs <put|get|del|stats> [id] [val]                  (NvsShell.cpp)
 zb fs <write|read|rm|ls|info> [name] [val]            (FsShell.cpp)
@@ -129,3 +130,7 @@ Verified interactively over UART (shell build): `zb` prints usage,
 `zb ping` → `pong`, `zb poll inject` → raw+filtered logs,
 `zb filter stats` in=8 out=8, `zb cfg get` → persisted settings,
 `zb sensor bmi280 read` → graceful `-ENODEV` until wiring is fixed.
+`zb sensor hc04 watch` prints a distance sample every 5 s from a
+background thread (sleep in 100 ms slices so `zb sensor hc04 stop`
+responds promptly and joins the thread); user confirmed it working,
+including watch→stop→watch restart.

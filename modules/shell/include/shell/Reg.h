@@ -20,6 +20,7 @@ public:
 	static ISensor *s160;
 	static ISensor *s280;
 	static ISensor *smax;
+	static ISensor *s04;
 	static Cfg *cfg;
 	static LogStore *logStore;
 	static Nvs *nvs;
