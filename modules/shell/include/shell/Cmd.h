@@ -114,6 +114,13 @@ private:
 	static uint32_t seq_;
 };
 
+/** @brief BLE subcommand handler. */
+class BleCmd final {
+public:
+	/** @brief Dispatch ble subcommand. */
+	static int run(const struct shell *sh, size_t argc, char **argv);
+};
+
 /** @brief Filter subcommand handler. */
 class FilterCmd final {
 public:

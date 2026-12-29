@@ -84,7 +84,7 @@ enabling them (see chapter 08 verification note) compiles cleanly today.
 | Module | Files | Interface | Lands in |
 |---|---|---|---|
 | `storage/` (Fs part) | `Fs.h/.cpp` | `IFs` | ✅ Implemented: littlefs mount/read/write/rm/info (see above) |
-| `ble/` | `BleLink.h/.cpp` | `ISvc` + `ILink` | Phase 4: GATT service (data/log notify, config) |
+| `ble/` | `BleLink.h/.cpp`, `BleAdv`, `BleConn`, `DataSvc`, `LogSvc` | `ISvc` + `ILink` | ✅ Implemented (Phase 4): advertising/pairing/bonding, DIS/BAS, data + log services — see chapter 11 |
 | `wifi/` | `WifiLink.h/.cpp`, `Rest.h/.cpp` | `ISvc` + `ILink`; `fetch(url,…)` | Phase 5: station + HTTPS REST + JSON |
 | `log/` (Dump part) | `Dump.h/.cpp` | — | Phase 6: coredump export helper (capture itself is Zephyr's coredump subsystem + `CONFIG_DEBUG_COREDUMP_SHELL`). Stub kept intentionally (user decision); not compiled by default (`CONFIG_APP_DUMP=n`) |
 

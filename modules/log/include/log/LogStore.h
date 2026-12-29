@@ -30,6 +30,12 @@ struct Ent {
 /** @brief Attach store to log backend. */
 void logBackAttach(class LogStore *s);
 
+/** @brief Live log line callback (formatted text). */
+using LiveCb = void (*)(const char *text, size_t len, uint8_t lvl, void *arg);
+
+/** @brief Attach live log sink to log backend. */
+void logLiveAttach(LiveCb cb, void *arg);
+
 /** @brief Persistent log ring (FCB on log partition). */
 class LogStore final : public ISvc {
 public:
@@ -70,6 +76,9 @@ public:
 
 	/** @brief Dump last n entries (n<=0 = all). */
 	int dump(int n, Cb cb, void *arg);
+
+	/** @brief Read entries from seq (maxCnt, 0 = all). */
+	int readFrom(uint32_t seq, uint32_t maxCnt, Cb cb, void *arg);
 
 	/** @brief Erase all entries. */
 	int clear();

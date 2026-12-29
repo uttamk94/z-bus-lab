@@ -16,6 +16,7 @@ Read in order — each chapter builds on the previous one.
 | [08-config-build-partitions.md](08-config-build-partitions.md) | CMake/Kconfig/prj.conf pattern, partitions, PSRAM, console choice |
 | [09-architecture-diagrams.md](09-architecture-diagrams.md) | High-level, component/dependency, data-flow and startup diagrams; threading model; memory maps |
 | [10-log-storage.md](10-log-storage.md) | Persistent log ring: FCB backend capture (kernel+app), entry format, shell readback, wear math |
+| [11-ble.md](11-ble.md) | BLE peripheral: init/advertising/connection/Just Works pairing, `btset` bonding partition, DIS/BAS + custom data/log services, MTU lessons |
 
 The project-wide plan (requirements, phases, resume point) lives in the
 `z-bus-lab-plan` skill, not here. This folder documents the code as built.
@@ -36,6 +37,11 @@ The project-wide plan (requirements, phases, resume point) lives in the
   stoppable from the shell itself via a stop subcommand — never rely on
   Ctrl+C (device: cancels input line only; host: can kill the monitor,
   whose exit key is Ctrl+]). See chapter 07.
+- BT callbacks run on the BT RX thread: keep them light, defer work to
+  worker threads, and mind stack sizes (`BT_RX_STACK_SIZE=4096`,
+  workqueue 4096 — defaults overflow with logging/crypto/settings
+  chains). Initiate MTU exchange with a real params callback (never
+  `NULL`); cap notify payloads to MTU−3. See chapter 11.
 - Documentation ships with code: every module implementation/change updates
   the matching chapter in this folder, the top-level README status/structure
   lines, and the project skill — in the same change, never afterwards.

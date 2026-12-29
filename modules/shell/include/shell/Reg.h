@@ -13,6 +13,7 @@ class Bus;
 class FilterSvc;
 class Poll;
 class Pool;
+class BleLink;
 
 /** @brief Shell instance registry (debug shell only). */
 class Reg {
@@ -29,6 +30,7 @@ public:
 	static FilterSvc *filter;
 	static Poll *poll;
 	static Pool *pool;
+	static BleLink *ble;
 };
 
 } // namespace zb

@@ -23,6 +23,10 @@
 #include <drivers/Hc04.h>
 #endif
 
+#ifdef CONFIG_APP_BLE
+#include <ble/BleLink.h>
+#endif
+
 #ifdef CONFIG_APP_STORAGE
 #include <storage/Cfg.h>
 #include <storage/Fs.h>
@@ -98,6 +102,10 @@ private:
 	std::unique_ptr<Cfg> cfg_;
 	std::unique_ptr<Nvs> nvs_;
 	std::unique_ptr<Fs> fs_;
+#endif
+
+#ifdef CONFIG_APP_BLE
+	std::unique_ptr<BleLink> ble_;
 #endif
 };
 
