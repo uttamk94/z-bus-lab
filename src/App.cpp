@@ -124,6 +124,25 @@ int App::init()
 	}
 #endif
 
+#ifdef CONFIG_APP_BLE
+	Bus *bbus = nullptr;
+	Pool *bpool = nullptr;
+	LogStore *bstore = nullptr;
+#ifdef CONFIG_APP_FILTER
+	bbus = &bus_;
+	bpool = &pool_;
+#ifdef CONFIG_APP_LOGSTORE
+	bstore = logStore_.get();
+#endif
+#endif
+	ble_ = std::make_unique<BleLink>(bbus, bpool, bstore);
+	int brc = ble_->init();
+	Log::i("app", "ble %s", brc == 0 ? "ok" : "fail");
+#ifdef CONFIG_APP_SHELL
+	Reg::ble = ble_.get();
+#endif
+#endif
+
 #ifdef CONFIG_APP_BMI160
 	bus16_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x68, i2cM_);
 	bmi160_ = std::make_unique<Bmi160>(DEVICE_DT_GET(DT_NODELABEL(bmi160)), *bus16_);
@@ -159,6 +178,11 @@ int App::init()
 
 int App::start()
 {
+#ifdef CONFIG_APP_BLE
+	if (ble_->start() != 0) {
+		Log::w("app", "ble adv start fail");
+	}
+#endif
 #ifdef CONFIG_APP_FILTER
 #ifdef CONFIG_APP_LOGSTORE
 	if (logStore_->start() != 0) {

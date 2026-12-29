@@ -16,6 +16,8 @@ struct Ctx {
 	LogStore::Cb cb;
 	void *arg;
 	const struct flash_area *fap;
+	uint32_t start = 0;
+	uint32_t remain = UINT32_MAX;
 };
 
 int readEnt(const struct fcb_entry_ctx *locCtx, Ctx *ctx)
@@ -32,9 +34,15 @@ int readEnt(const struct fcb_entry_ctx *locCtx, Ctx *ctx)
 	}
 	Ent ent{};
 	memcpy(&ent, buf, sizeof(ent));
+	if (ent.seq < ctx->start) {
+		return 0;
+	}
+	if (ctx->remain > 0) {
+		ctx->remain--;
+	}
 	ctx->cb(ent, reinterpret_cast<const char *>(buf + sizeof(Ent)),
 		len - sizeof(Ent), ctx->arg);
-	return 0;
+	return ctx->remain == 0 ? 1 : 0;
 }
 
 int walkCb(struct fcb_entry_ctx *locCtx, void *arg)
@@ -256,6 +264,19 @@ int LogStore::dump(int n, Cb cb, void *arg)
 		}
 	}
 	return 0;
+}
+
+int LogStore::readFrom(uint32_t seq, uint32_t maxCnt, Cb cb, void *arg)
+{
+	if (fa_ == nullptr) {
+		return -ENODEV;
+	}
+	Ctx ctx{cb, arg, fa_};
+	ctx.start = seq;
+	ctx.remain = maxCnt == 0 ? UINT32_MAX : maxCnt;
+	int rc = fcb_walk(&fcb_, nullptr, walkCb, &ctx);
+
+	return ctx.remain == 0 ? 0 : rc;
 }
 
 int LogStore::clear()

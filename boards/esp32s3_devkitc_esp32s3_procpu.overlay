@@ -93,7 +93,14 @@
 
 		littlefs_partition: partition@630000 {
 			label = "littlefs";
-			reg = <0x630000 DT_SIZE_K(512)>;
+			reg = <0x630000 DT_SIZE_K(448)>;
+		};
+
+		/* BT bonding keys (Zephyr settings NVS backend); node label
+		 * storage_partition is required by settings_nvs.c. */
+		storage_partition: partition@6a0000 {
+			label = "btset";
+			reg = <0x6A0000 DT_SIZE_K(64)>;
 		};
 
 		nvs_partition: partition@6b0000 {

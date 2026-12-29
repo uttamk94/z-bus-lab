@@ -16,5 +16,6 @@ Bus *Reg::bus = nullptr;
 FilterSvc *Reg::filter = nullptr;
 Poll *Reg::poll = nullptr;
 Pool *Reg::pool = nullptr;
+BleLink *Reg::ble = nullptr;
 
 } // namespace zb

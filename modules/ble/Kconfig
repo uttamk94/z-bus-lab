@@ -1,7 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 
 config APP_BLE
-	bool "BLE link"
+	bool "BLE peripheral link (GATT, SMP pairing)"
 	default n
+	select BT
+	select BT_PERIPHERAL
+	select BT_SMP
+	select BT_DIS
+	select BT_BAS
+	select BT_SETTINGS
+	select SETTINGS
 	help
-	  Stub link; real GATT service lands in Phase 4.
+	  BLE peripheral: advertising, connection, Just Works pairing
+	  with bonding keys stored by Zephyr settings on btset partition.

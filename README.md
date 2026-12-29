@@ -55,7 +55,8 @@ factory partition — MCUboot A/B rollback is sufficient; its space is in `log`.
 | `image-0` slot0 | `0x020000` | 3 MiB | Running firmware |
 | `image-1` slot1 | `0x320000` | 3 MiB | OTA target |
 | `image-scratch` | `0x620000` | 64 KiB | MCUboot swap area |
-| `littlefs` | `0x630000` | 512 KiB | Files: certificates, bundles |
+| `littlefs` | `0x630000` | 448 KiB | Files: certificates, bundles |
+| `btset` | `0x6A0000` | 64 KiB | BLE bonding keys (Zephyr settings NVS backend) |
 | `nvs` | `0x6B0000` | 256 KiB | Raw kvss NVS owned by `storage/Nvs` (IDs in `interfaces/Ids.h`) |
 | `nv` (database) | `0x6F0000` | 5.5 MiB | Future custom DB (bulk sensor/feature records) |
 | `coredump` | `0xC70000` | 512 KiB | Crash dumps |
@@ -76,7 +77,7 @@ z-bus-lab/
     ├── services/           # bus (fan-out), poll (producer/injector), filter (DSP chain host)
     ├── dsp/                # Avg moving-average step (IStep pipeline)
     ├── storage/            # Nvs (raw kvss, own nvs partition) + Cfg (bound to NVS ids) + Fs (littlefs); nv reserved for custom DB
-    ├── ble/                # BleLink stub (Phase 4)
+    ├── ble/                # BleLink/BleAdv/BleConn + DataSvc/LogSvc: advertising, pairing/bonding, data + log GATT services (Phase 4)
     ├── wifi/               # WifiLink + Rest stubs (Phase 5)
     ├── log/                # Log API (below) + LogStore persistent FCB ring (doc/10) + Dump stub
     └── shell/              # ALL shell/test commands (handler classes) under single root `zb` — excluded from prod builds
@@ -128,6 +129,28 @@ transform) hosted by `services/filter/FilterSvc`; first step is
 `dsp/Avg` moving average (`CONFIG_APP_FILTER_WIN`). Verified on hardware:
 `poll inject` → raw + filtered (`filt`) logs from the `cons` thread with
 correct averages, `filter stats` in=8 out=8 drop=0, `bus stats` subs=2.
+
+ble link (phase 4 in progress)
+
+Peripheral role (Zephyr BT host): `BleLink` lifecycle (bt_enable →
+settings load → callbacks), `BleAdv` advertising ("z-bus-lab",
+DIS/BAS UUIDs, auto-restart on disconnect), `BleConn` connection +
+**Just Works pairing (no PIN)** with bonding keys persisted by the
+Zephyr settings backend on the dedicated 64 KiB `btset` partition
+(carved from littlefs). Standard services DIS + BAS active (BAS level
+placeholder 100 — no battery hardware; HRS deferred until MAX30105 HR
+DSP exists). Custom services implemented: data service (Bus frames →
+binary notify) and log service (live log stream via LogBack fan-out +
+stored-log file transfer by seq cursor, CTRL characteristic for
+commands/status). Shell: `zb ble stats` (adv/conn + data/live/file
+counters). Verified on
+hardware: `ble ok`, advertising on, `adv=1 conn=0`; pairing/bonding/
+reconnect verified from a Linux BLE central (a phone pairing failure
+was traced to a BT RX stack overflow and fixed — see `doc/11-ble.md`);
+phone-side nRF Connect connected + bonded successfully (user-verified);
+custom services E2E-verified from a Linux central (8 data frames,
+16 live logs, 5 file lines, drop=0) and from nRF Connect on phone
+(user-verified). See `doc/11-ble.md`.
 
 universal logging API
 

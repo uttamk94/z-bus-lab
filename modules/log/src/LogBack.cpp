@@ -21,6 +21,8 @@ struct Ctx {
 
 Ctx ctx_;
 LogStore *store_ = nullptr;
+LiveCb liveCb_ = nullptr;
+void *liveArg_ = nullptr;
 bool panic_ = false;
 
 int outFn(uint8_t *buf, size_t size, void *)
@@ -53,6 +55,9 @@ void process(const struct log_backend *const, union log_msg_generic *msg)
 	}
 	uint8_t lvl = static_cast<uint8_t>(log_msg_get_level(&msg->log));
 
+	if (liveCb_ != nullptr) {
+		liveCb_(ctx_.buf, ctx_.len, lvl, liveArg_);
+	}
 	if (panic_) {
 		(void)store_->appendSync(ctx_.buf, ctx_.len, lvl);
 	} else {
@@ -92,6 +97,12 @@ const struct log_backend_api api = {
 void logBackAttach(LogStore *s)
 {
 	store_ = s;
+}
+
+void logLiveAttach(LiveCb cb, void *arg)
+{
+	liveCb_ = cb;
+	liveArg_ = arg;
 }
 
 } // namespace zb
