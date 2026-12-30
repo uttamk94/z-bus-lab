@@ -144,10 +144,10 @@ in the lesson list below.
 
 ## Verification (hardware)
 
-- `zb wifi connect Disconnet qwerfdsa` → `connected ip=192.168.31.85`.
-  Boot auto-connect to this AP needed the periodic re-issue in
-  lesson 1 (several 10 s retries); with it, a fresh boot connects
-  unaided within ~35 s.
+- `zb wifi connect <ssid> <pass>` → `connected ip=<dhcp-addr>`.
+  Boot auto-connect needed the periodic re-issue in lesson 1
+  (several 10 s retries); with it, a fresh boot connects unaided
+  within ~35 s.
 - `zb wifi fetch http://192.168.31.169:8000/hello.html` (host server
   on the same LAN) → `http=200 len=16`, body `hello-wifi-12345`.
   (Fetch the host's LAN address, not the device's own .85 —
