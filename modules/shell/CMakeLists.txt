@@ -13,5 +13,6 @@ if(CONFIG_APP_SHELL)
 		src/LogShell.cpp
 		src/PipeShell.cpp
 		src/BleShell.cpp
+		src/WifiShell.cpp
 	)
 endif()

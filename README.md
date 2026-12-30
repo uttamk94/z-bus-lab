@@ -78,7 +78,7 @@ z-bus-lab/
     ├── dsp/                # Avg moving-average step (IStep pipeline)
     ├── storage/            # Nvs (raw kvss, own nvs partition) + Cfg (bound to NVS ids) + Fs (littlefs); nv reserved for custom DB
     ├── ble/                # BleLink/BleAdv/BleConn + DataSvc/LogSvc: advertising, pairing/bonding, data + log GATT services (Phase 4)
-    ├── wifi/               # WifiLink + Rest stubs (Phase 5)
+    ├── wifi/               # WifiLink (STA + NVS creds) + Rest (HTTP/HTTPS GET) (Phase 5, doc/12)
     ├── log/                # Log API (below) + LogStore persistent FCB ring (doc/10) + Dump stub
     └── shell/              # ALL shell/test commands (handler classes) under single root `zb` — excluded from prod builds
 ```
@@ -151,6 +151,24 @@ phone-side nRF Connect connected + bonded successfully (user-verified);
 custom services E2E-verified from a Linux central (8 data frames,
 16 live logs, 5 file lines, drop=0) and from nRF Connect on phone
 (user-verified). See `doc/11-ble.md`.
+
+Wi-Fi station (Phase 5): `WifiLink` — credentials from shell/BLE stored
+in own raw NVS (ids 3/4, central registry), auto-connect at boot,
+reconnect thread, async fetch jobs; `Rest` — minimal HTTP/HTTPS GET
+directly over zsock (HTTP/1.0 wire, TLS 1.2 with 6 embedded root CAs,
+chunked dechunking, body capped at the 511 B response buffer; no
+libcurl — native Zephyr stack + mbedTLS keeps the image lean). Shell:
+`zb wifi <connect|status|fetch|disconnect|forget>`; the BLE Wi-Fi
+service (CTRL ops connect/fetch/disconnect/forget + STATUS read)
+drives the same `IWifi` interface from a phone. Verified on
+hardware: connect to AP + DHCP IP, plain-HTTP fetch from a LAN host
+server (`http=200`, body verbatim), HTTPS fetch of example.org
+(`http=200`), and BLE op=0/op=1 control from a Linux central.
+See `doc/12-wifi.md` for the TLS/STA lessons (no connect-result event
+with AUTO_DHCPV4, SNI/groups in ClientHello, record-size and
+per-tag credential limits) and the library-choice rationale (custom
+GET over native zsock/mbedTLS instead of libcurl; `http_client` only
+if richer HTTP is needed).
 
 universal logging API
 

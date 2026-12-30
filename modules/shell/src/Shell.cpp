@@ -18,7 +18,7 @@ private:
 
 void ZbRoot::usage(const struct shell *sh)
 {
-	shell_print(sh, "usage: zb <ping|ver|log|sensor|cfg|nvs|fs|bus|poll|filter|ble> ...");
+	shell_print(sh, "usage: zb <ping|ver|log|sensor|cfg|nvs|fs|bus|poll|filter|ble|wifi> ...");
 	shell_print(sh, "  zb ping");
 	shell_print(sh, "  zb ver");
 	shell_print(sh, "  zb log <v|d|i|w|e|c|f>");
@@ -32,6 +32,7 @@ void ZbRoot::usage(const struct shell *sh)
 	shell_print(sh, "  zb poll inject");
 	shell_print(sh, "  zb filter stats");
 	shell_print(sh, "  zb ble stats");
+	shell_print(sh, "  zb wifi <connect|status|fetch|disconnect|forget> [ssid pass|url]");
 }
 
 int ZbRoot::run(const struct shell *sh, size_t argc, char **argv)
@@ -79,6 +80,8 @@ int ZbRoot::run(const struct shell *sh, size_t argc, char **argv)
 		return zb::FilterCmd::run(sh, argc - 1, argv + 1);
 	} else if (strcmp(argv[1], "ble") == 0) {
 		return zb::BleCmd::run(sh, argc - 1, argv + 1);
+	} else if (strcmp(argv[1], "wifi") == 0) {
+		return zb::WifiCmd::run(sh, argc - 1, argv + 1);
 	} else {
 		usage(sh);
 	}

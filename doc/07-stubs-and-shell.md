@@ -85,7 +85,7 @@ enabling them (see chapter 08 verification note) compiles cleanly today.
 |---|---|---|---|
 | `storage/` (Fs part) | `Fs.h/.cpp` | `IFs` | ✅ Implemented: littlefs mount/read/write/rm/info (see above) |
 | `ble/` | `BleLink.h/.cpp`, `BleAdv`, `BleConn`, `DataSvc`, `LogSvc` | `ISvc` + `ILink` | ✅ Implemented (Phase 4): advertising/pairing/bonding, DIS/BAS, data + log services — see chapter 11 |
-| `wifi/` | `WifiLink.h/.cpp`, `Rest.h/.cpp` | `ISvc` + `ILink`; `fetch(url,…)` | Phase 5: station + HTTPS REST + JSON |
+| `wifi/` | `WifiLink.h/.cpp`, `Rest.h/.cpp` | `ISvc` + `ILink` + `IWifi`; `fetch(url,…)` | ✅ Implemented (Phase 5): STA + NVS creds, HTTP/HTTPS GET — see chapter 12 |
 | `log/` (Dump part) | `Dump.h/.cpp` | — | Phase 6: coredump export helper (capture itself is Zephyr's coredump subsystem + `CONFIG_DEBUG_COREDUMP_SHELL`). Stub kept intentionally (user decision); not compiled by default (`CONFIG_APP_DUMP=n`) |
 
 Why stubs return errors instead of fake success: a feature accidentally

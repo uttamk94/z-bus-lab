@@ -27,6 +27,10 @@
 #include <ble/BleLink.h>
 #endif
 
+#ifdef CONFIG_APP_WIFI
+#include <wifi/WifiLink.h>
+#endif
+
 #ifdef CONFIG_APP_STORAGE
 #include <storage/Cfg.h>
 #include <storage/Fs.h>
@@ -106,6 +110,10 @@ private:
 
 #ifdef CONFIG_APP_BLE
 	std::unique_ptr<BleLink> ble_;
+#endif
+
+#ifdef CONFIG_APP_WIFI
+	std::unique_ptr<WifiLink> wifi_;
 #endif
 };
 

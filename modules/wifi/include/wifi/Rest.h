@@ -6,11 +6,11 @@
 
 namespace zb {
 
-/** @brief REST client stub. */
+/** @brief Minimal HTTP/HTTPS GET client (HTTP/1.0 wire). */
 class Rest {
 public:
-	/** @brief Fetch URL into buffer. */
-	int fetch(const char *url, void *buf, uint16_t *len);
+	/** @brief GET url (http://host[:port]/path) into buffer. */
+	int fetch(const char *url, char *buf, uint16_t *len, uint16_t *code);
 };
 
 } // namespace zb

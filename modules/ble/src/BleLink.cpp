@@ -14,7 +14,8 @@
 
 namespace zb {
 
-BleLink::BleLink(Bus *bus, Pool *pool, LogStore *store) : data_(bus), log_(pool, store)
+BleLink::BleLink(Bus *bus, Pool *pool, LogStore *store, IWifi *wifi)
+	: data_(bus), log_(pool, store), wsvc_(wifi)
 {
 }
 
@@ -35,6 +36,7 @@ int BleLink::init()
 	BleConn::init();
 	data_.init();
 	log_.init();
+	wsvc_.init();
 	Log::i("ble", "stack ok");
 	return 0;
 }

@@ -121,6 +121,13 @@ public:
 	static int run(const struct shell *sh, size_t argc, char **argv);
 };
 
+/** @brief Wi-Fi subcommand handler. */
+class WifiCmd final {
+public:
+	/** @brief Dispatch wifi subcommand. */
+	static int run(const struct shell *sh, size_t argc, char **argv);
+};
+
 /** @brief Filter subcommand handler. */
 class FilterCmd final {
 public:
