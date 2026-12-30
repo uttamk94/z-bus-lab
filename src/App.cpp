@@ -3,7 +3,6 @@
 #include "App.h"
 
 #include <errno.h>
-#include <iostream>
 #include <new>
 
 #include <zephyr/device.h>
@@ -124,10 +123,26 @@ int App::init()
 	}
 #endif
 
+#ifdef CONFIG_APP_WIFI
+	{
+		Nvs *wnvs = nullptr;
+#ifdef CONFIG_APP_STORAGE
+		wnvs = nvs_.get();
+#endif
+		wifi_ = std::make_unique<WifiLink>(wnvs);
+		int wrc = wifi_->init();
+		Log::i("app", "wifi %s", wrc == 0 ? "ok" : "fail");
+#ifdef CONFIG_APP_SHELL
+		Reg::wifi = wifi_.get();
+#endif
+	}
+#endif
+
 #ifdef CONFIG_APP_BLE
 	Bus *bbus = nullptr;
 	Pool *bpool = nullptr;
 	LogStore *bstore = nullptr;
+	IWifi *bwifi = nullptr;
 #ifdef CONFIG_APP_FILTER
 	bbus = &bus_;
 	bpool = &pool_;
@@ -135,7 +150,10 @@ int App::init()
 	bstore = logStore_.get();
 #endif
 #endif
-	ble_ = std::make_unique<BleLink>(bbus, bpool, bstore);
+#ifdef CONFIG_APP_WIFI
+	bwifi = wifi_.get();
+#endif
+	ble_ = std::make_unique<BleLink>(bbus, bpool, bstore, bwifi);
 	int brc = ble_->init();
 	Log::i("app", "ble %s", brc == 0 ? "ok" : "fail");
 #ifdef CONFIG_APP_SHELL
@@ -178,6 +196,11 @@ int App::init()
 
 int App::start()
 {
+#ifdef CONFIG_APP_WIFI
+	if (wifi_->start() != 0) {
+		Log::w("app", "wifi start fail");
+	}
+#endif
 #ifdef CONFIG_APP_BLE
 	if (ble_->start() != 0) {
 		Log::w("app", "ble adv start fail");
@@ -200,7 +223,7 @@ int App::start()
 		return -EIO;
 	}
 	Log::i("app", "pipeline ok");
-	std::cout << "Hello, C++ world!" << std::endl;
+	Log::i("app", "Hello, C++ world!");
 	return 0;
 #else
 	Mutex m;
@@ -224,7 +247,7 @@ int App::start()
 	t.join();
 	Log::d("app", "dbg test");
 	Log::i("app", "platform ok count=%d", count);
-	std::cout << "Hello, C++ world!" << std::endl;
+	Log::i("app", "Hello, C++ world!");
 	return count == 1 ? 0 : -EIO;
 #endif
 }

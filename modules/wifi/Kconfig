@@ -1,7 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
 
 config APP_WIFI
-	bool "Wi-Fi link and REST client"
+	bool "Wi-Fi station link and HTTP client"
 	default n
+	select NETWORKING
+	select NET_IPV4
+	select NET_UDP
+	select NET_TCP
+	select NET_DHCPV4
+	select NET_L2_ETHERNET
+	select NET_SOCKETS
+	select DNS_RESOLVER
+	select WIFI
+	select WIFI_ESP32
 	help
-	  Stub link; real station/REST lands in Phase 5.
+	  ESP32-S3 station mode: credentials from BLE/shell stored in
+	  own NVS, reconnect state machine, HTTP/HTTPS GET fetches.

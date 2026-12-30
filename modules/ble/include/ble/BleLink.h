@@ -9,6 +9,8 @@
 
 #include <ble/DataSvc.h>
 #include <ble/LogSvc.h>
+#include <ble/WifiSvc.h>
+#include <interfaces/IWifi.h>
 
 namespace zb {
 
@@ -19,8 +21,8 @@ class LogStore;
 /** @brief BLE peripheral link (GATT, SMP pairing). */
 class BleLink final : public ISvc, public ILink {
 public:
-	/** @brief Bind bus, pool, log store (nullable). */
-	BleLink(Bus *bus, Pool *pool, LogStore *store);
+	/** @brief Bind bus, pool, log store, wifi (nullable). */
+	BleLink(Bus *bus, Pool *pool, LogStore *store, IWifi *wifi);
 
 	/** @brief Init link. */
 	int init() override;
@@ -58,6 +60,7 @@ public:
 private:
 	DataSvc data_;
 	LogSvc log_;
+	WifiSvc wsvc_;
 };
 
 } // namespace zb

@@ -14,6 +14,7 @@ class FilterSvc;
 class Poll;
 class Pool;
 class BleLink;
+class IWifi;
 
 /** @brief Shell instance registry (debug shell only). */
 class Reg {
@@ -31,6 +32,7 @@ public:
 	static Poll *poll;
 	static Pool *pool;
 	static BleLink *ble;
+	static IWifi *wifi;
 };
 
 } // namespace zb

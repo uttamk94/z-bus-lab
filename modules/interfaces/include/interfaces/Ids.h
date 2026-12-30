@@ -10,6 +10,8 @@ namespace zb {
 enum class Id : uint16_t {
 	FilterWin = 1,
 	LogLvl = 2,
+	WifiSsid = 3,
+	WifiPass = 4,
 };
 
 } // namespace zb

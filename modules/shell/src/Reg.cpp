@@ -17,5 +17,6 @@ FilterSvc *Reg::filter = nullptr;
 Poll *Reg::poll = nullptr;
 Pool *Reg::pool = nullptr;
 BleLink *Reg::ble = nullptr;
+IWifi *Reg::wifi = nullptr;
 
 } // namespace zb
