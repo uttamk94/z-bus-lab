@@ -48,15 +48,33 @@ upload that BMI280 doesn't use). Sequence in the constructor:
 
 ## `Max30105` — custom raw I2C FIFO driver
 
-Also no upstream driver (MAX30101's differs). Constructor: part-ID probe
-(reg `0xFF` = `0x15`), reset, FIFO config (sample averaging + rollover),
-multi-LED mode (`0x07`) with slot mapping IR/red/green
-(`R_MODE1=0x12`, `R_MODE2=0x03`), SpO2 config (4096 nA range, 100 sps,
-411 µs pulse → `0x27`), LED currents. `read()` checks FIFO write≠read
-pointer (else `-EAGAIN`), bursts 9 bytes per sample from `FIFO_DATA`,
-masks 18-bit values → `v[0..2]` = IR/red/green raw counts.
-HR/SpO2 estimation is deliberately **not** in the driver — it's a Phase 2+
-DSP step (see chapter 06).
+Also no upstream driver. I2C address `0x57`; register map: FIFO_WR_PTR
+`0x04`, FIFO_OVF `0x05`, FIFO_RD_PTR `0x06`, FIFO_DATA `0x07`,
+FIFO_CFG `0x08`, MODE_CFG `0x09`, SPO2_CFG `0x0A`, LED1_PA `0x0C`
+(red), LED2_PA `0x0D` (IR), LED3_PA `0x0E` (green), PROX_PA `0x10`,
+MULTI_LED1 `0x11`, MULTI_LED2 `0x12`, PART_ID `0xFF`. (The LED and
+multi-LED registers are `0x0C–0x0E` / `0x11–0x12`, not
+`0x0B–0x0D` / `0x10–0x11`; an earlier off-by-one map was fixed.)
+
+Constructor: part-ID probe (`0xFF` = `0x15`), soft reset (`MODE_CFG =
+0x40`, poll reset bit clear up to 100 ms), FIFO config `0x5F`
+(4-sample average, rollover enabled, almost-full 15), SPO2 config
+`0x2F` (4096 nA range, 400 sps, 411 µs pulse → 18-bit), LED currents
+red/IR `0x24` (~7.2 mA), green/prox `0x1F` (~6.2 mA), multi-LED slot
+map slot1=IR, slot2=red, slot3=green (`MULTI_LED1 = 0x12`,
+`MULTI_LED2 = 0x03`), clear FIFO pointers `0x04/0x05/0x06 = 0`, then
+`MODE_CFG = 0x07` (multi-LED). Any failure logs `no chip` / `bad id` /
+`reset fail` / `reset timeout` / `config fail` and leaves the driver
+not-ready. `read()` reads WPTR/OVF/RPTR, returns `-EAGAIN` when
+WPTR==RPTR, bursts 9 bytes from `FIFO_DATA`, masks 18-bit values →
+`v[0..2]` = IR/red/green raw counts. HR/SpO2 estimation is deliberately
+**not** in the driver — it's a Phase 2+ DSP step (see chapter 06).
+
+Bring-up status: compiles and flashes cleanly; with the sensor not yet
+wired at test time boot logs `max30105 no chip` and shell
+`zb sensor max30105 read` returns graceful `-ENODEV` (`-19`). Hardware
+verification pending wiring to I2C0 (SDA GPIO1, SCL GPIO2, VCC 3V3,
+address `0x57`).
 
 ## `Hc04` — HC-SR04 ultrasonic distance (Zephyr driver wrap)
 

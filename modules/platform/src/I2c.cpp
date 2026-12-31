@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 MIT
 // SPDX-License-Identifier: Apache-2.0
 
 #include <platform/I2c.h>

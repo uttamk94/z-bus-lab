@@ -13,18 +13,35 @@ namespace {
 
 enum Reg : uint8_t {
 	R_WPTR = 0x04,
+	R_OVF = 0x05,
 	R_RPTR = 0x06,
 	R_DATA = 0x07,
 	R_FIFO_CFG = 0x08,
 	R_MODE = 0x09,
 	R_SPO2_CFG = 0x0A,
-	R_LED1 = 0x0B,
-	R_LED2 = 0x0C,
-	R_LED3 = 0x0D,
-	R_MODE1 = 0x10,
-	R_MODE2 = 0x11,
-	R_ID = 0xFF,
+	R_LED1_PA = 0x0C,
+	R_LED2_PA = 0x0D,
+	R_LED3_PA = 0x0E,
+	R_PROX_PA = 0x10,
+	R_MULTI1 = 0x11,
+	R_MULTI2 = 0x12,
+	R_PART_ID = 0xFF,
 };
+
+constexpr uint8_t kPartId = 0x15;
+constexpr uint8_t kModeReset = 0x40;
+constexpr uint8_t kModeMulti = 0x07;
+// 4-sample average, FIFO rollover, almost-full at 15.
+constexpr uint8_t kFifoCfg = 0x40 | 0x10 | 0x0F;
+// 4096 nA ADC range, 400 sps, 411 us pulse width (18-bit).
+constexpr uint8_t kSpo2Cfg = 0x20 | 0x0C | 0x03;
+constexpr uint8_t kLedRed = 0x24;
+constexpr uint8_t kLedIr = 0x24;
+constexpr uint8_t kLedGreen = 0x1F;
+constexpr uint8_t kLedProx = 0x1F;
+// Slot order IR, red, green (matches decode order below).
+constexpr uint8_t kMulti1 = (1u << 4) | 2u;
+constexpr uint8_t kMulti2 = 3u;
 
 uint32_t u24(const uint8_t *p)
 {
@@ -38,46 +55,46 @@ Max30105::Max30105(I2c &bus) : bus_(bus)
 {
 	uint8_t id = 0;
 
-	if (bus_.rd(R_ID, &id, 1) != 0) {
+	if (bus_.rd(R_PART_ID, &id, 1) != 0) {
 		Log::w("max30105", "no chip");
 		return;
 	}
 	Log::i("max30105", "id %02x", id);
-	if (id != 0x15) {
+	if (id != kPartId) {
 		Log::w("max30105", "bad id");
 		return;
 	}
-	uint8_t v = 0x40;
+	uint8_t v = kModeReset;
 	if (bus_.wr(R_MODE, &v, 1) != 0) {
+		Log::w("max30105", "reset fail");
 		return;
 	}
-	k_msleep(2);
-	v = 0x4F;
-	if (bus_.wr(R_FIFO_CFG, &v, 1) != 0) {
+	bool cleared = false;
+
+	for (int i = 0; i < 100; i++) {
+		if (bus_.rd(R_MODE, &v, 1) != 0) {
+			break;
+		}
+		if ((v & kModeReset) == 0) {
+			cleared = true;
+			break;
+		}
+		k_msleep(1);
+	}
+	if (!cleared) {
+		Log::w("max30105", "reset timeout");
 		return;
 	}
-	v = 0x12;
-	if (bus_.wr(R_MODE1, &v, 1) != 0) {
-		return;
-	}
-	v = 0x03;
-	if (bus_.wr(R_MODE2, &v, 1) != 0) {
-		return;
-	}
-	v = 0x27;
-	if (bus_.wr(R_SPO2_CFG, &v, 1) != 0) {
-		return;
-	}
-	v = 0x24;
-	if (bus_.wr(R_LED1, &v, 1) != 0 || bus_.wr(R_LED2, &v, 1) != 0) {
-		return;
-	}
-	v = 0x1F;
-	if (bus_.wr(R_LED3, &v, 1) != 0) {
-		return;
-	}
-	v = 0x07;
-	if (bus_.wr(R_MODE, &v, 1) != 0) {
+	auto wr = [&](uint8_t reg, uint8_t val) {
+		return bus_.wr(reg, &val, 1) == 0;
+	};
+	bool ok = wr(R_FIFO_CFG, kFifoCfg) && wr(R_SPO2_CFG, kSpo2Cfg) &&
+		  wr(R_LED1_PA, kLedRed) && wr(R_LED2_PA, kLedIr) &&
+		  wr(R_LED3_PA, kLedGreen) && wr(R_PROX_PA, kLedProx) &&
+		  wr(R_MULTI1, kMulti1) && wr(R_MULTI2, kMulti2) &&
+		  wr(R_WPTR, 0) && wr(R_OVF, 0) && wr(R_RPTR, 0);
+	if (!ok || !wr(R_MODE, kModeMulti)) {
+		Log::w("max30105", "config fail");
 		return;
 	}
 	ok_ = true;
@@ -95,6 +112,7 @@ int Max30105::read(Sample &out)
 	}
 	uint8_t ptr[3] = {};
 	int rc = bus_.rd(R_WPTR, ptr, sizeof(ptr));
+
 	if (rc != 0) {
 		return rc;
 	}
@@ -102,6 +120,7 @@ int Max30105::read(Sample &out)
 		return -EAGAIN;
 	}
 	uint8_t b[9] = {};
+
 	rc = bus_.rd(R_DATA, b, sizeof(b));
 	if (rc != 0) {
 		return rc;
