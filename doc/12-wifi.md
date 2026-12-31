@@ -165,7 +165,7 @@ in the lesson list below.
   CTRL op=1 HTTP fetch (`len=16`), op=1 HTTPS fetch (`len=511`),
   op=0 connect (stays `connected err=0`).
 
-Image with BLE+Wi-Fi+TLS: FLASH 980,280 B, DRAM 338,872 B (84.9%).
+Image with BLE+Wi-Fi+TLS: FLASH 980,328 B, DRAM 338,872 B (84.9%).
 (Down from 1,449,016 B before removing the `std::cout` boot print
 from `App.cpp` — iostream + locale facets cost ~469 KiB; the same
 text now goes through `Log::i`. Don't reintroduce `<iostream>`.)
