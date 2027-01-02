@@ -162,7 +162,7 @@ int App::init()
 #endif
 
 #ifdef CONFIG_APP_BMI160
-	bus16_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x68, i2cM_);
+	bus16_ = std::make_unique<I2c>(DEVICE_DT_GET(DT_NODELABEL(i2c0)), 0x69, i2cM_);
 	bmi160_ = std::make_unique<Bmi160>(DEVICE_DT_GET(DT_NODELABEL(bmi160)), *bus16_);
 	bool ok160 = bmi160_->ok();
 	Log::i("app", "bmi160 %s", ok160 ? "ok" : "not ready");

@@ -17,7 +17,7 @@ reverted — see below):
 
 | Sensor | Address | Note |
 |---|---|---|
-| BMI160 | 0x68 | SDO grounded |
+| BMI160 | 0x69 | SDO high (moved from 0x68) |
 | BMI280 | 0x68 | Module has **no SDO pin** (SDO grounded on-module); CS tied to 3V3 for I²C mode. When BMI160 is also fitted it must move to 0x69 (SDO high) to avoid collision |
 | MAX30105 | 0x57 | Fixed address |
 

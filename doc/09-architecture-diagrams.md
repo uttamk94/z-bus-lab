@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     subgraph HW["Hardware: ESP32-S3 DevKitC"]
-        S1["BMI160 IMU<br/>I2C 0x68"]
+        S1["BMI160 IMU<br/>I2C 0x69"]
         S2["BMI280 IMU<br/>I2C 0x68, no SDO pin"]
         S3["MAX30105 PPG<br/>I2C 0x57"]
         PSRAM["8 MiB octal PSRAM<br/>frame pool"]

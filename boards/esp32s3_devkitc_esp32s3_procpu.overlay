@@ -32,9 +32,9 @@
 &i2c0 {
 	status = "okay";
 
-	bmi160: bmi160@68 {
+	bmi160: bmi160@69 {
 		compatible = "bosch,bmi160";
-		reg = <0x68>;
+		reg = <0x69>;
 	};
 
 	bmi280: bmi280@68 {
