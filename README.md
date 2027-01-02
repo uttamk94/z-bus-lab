@@ -105,7 +105,7 @@ All on I2C0 (GPIO1=SDA, GPIO2=SCL; `i2c scan i2c@60013000` to probe):
 
 | Sensor | Driver | Address | Shell |
 |---|---|---|---|
-| BMI160 IMU | wraps Zephyr `CONFIG_BMI160` sensor API | 0x68 | `bmi160 read` |
+| BMI160 IMU | wraps Zephyr `CONFIG_BMI160` sensor API | 0x69 | `bmi160 read` |
 | BMI280 IMU | raw I2C (no upstream driver): chip-ID probe, soft reset, accel/gyro config, burst poll | 0x68 (module has no SDO pin; CS tied to 3V3) | `bmi280 read` |
 | MAX30105 pulse | raw I2C FIFO: reset/probe, FIFO+SPO2 config, multi-LED slots IR/red/green, 18-bit raw counts (HR/SpO2 is Phase 2+) | 0x57 | `max30105 read` |
 | HC-SR04 ultrasonic | Zephyr `hc-sr04` driver wrap (GPIO4 Trig / GPIO5 Echo via divider, 5 V module) | — | `hc04 read`; `hc04 watch` repeats every 5 s, `hc04 stop` ends it |
